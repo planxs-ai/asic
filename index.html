@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026년, AI 투자 특강 — TITAN Lecture Deck</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&family=Instrument+Sans:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+<style>
+/* ══════════ 1. 테마 토큰 (TITAN 웜톤 — 기존 시리즈 연속성 유지) ══════════ */
+:root{
+  --bg:#FEFCF8; --card:#FFFFFF; --text:#1A1612; --sub:#1A1612; --muted:#4E443A;
+  --ink:#1A1612; --acc:#B88A2E; --kick:#B88A2E; --line:#EFE7DA; --thead:#FFF3E2;
+  --hero:linear-gradient(160deg,#FFF5E8,#FFD9C0,#FFF8F0);
+  --hl:#FFE34D; --red:#E0301E;
+  --disp:'Noto Serif KR',Georgia,serif; --dispw:900; --dispt:-0.01em;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --chipr:6px; --cardr:16px; --cardb:1px solid rgba(26,22,18,.07);
+  --cards:0 4px 20px rgba(26,22,18,.06);
+  --bar:linear-gradient(90deg,#D4A853,#E8943A);
+  --present-bg:linear-gradient(135deg,#D4A853,#E8943A); --present-fg:#fff;
+  --up:#E0301E; --down:#2E6FD6; /* 한국식 컬러 관례: 상승 레드 · 하락 블루 */
+}
+
+/* ══════════ 2. 베이스 / 슬라이드 엔진 레이아웃 (수정 금지) ══════════ */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}
+#deck{position:fixed;inset:0;cursor:default}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
+  padding:8.2vh 6vw 3.2vh;opacity:0;visibility:hidden;transform:translateY(12px);
+  transition:opacity .45s ease,transform .45s ease,visibility .45s;background:var(--bg)}
+.slide.active{opacity:1;visibility:visible;transform:none;z-index:1}
+.slide.cover,.slide[style*="var(--hero)"]{justify-content:center}
+.slide-inner{width:100%;max-width:1160px}
+.frag{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.frag.on{opacity:1;transform:none}
+.progress{position:fixed;left:0;bottom:0;width:100%;height:4px;background:var(--line);z-index:40}
+#bar{height:100%;width:0;background:var(--bar);transition:width .4s ease}
+.pager{position:fixed;right:22px;bottom:16px;font-family:var(--mono);font-size:.8rem;color:var(--muted);z-index:40}
+.hint{position:fixed;left:22px;bottom:14px;font-size:.75rem;color:var(--muted);z-index:40}
+
+/* ══════════ 3. 타이포 ══════════ */
+.kicker{font-size:.95rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--kick);margin-bottom:18px}
+h1{font-family:var(--disp);font-weight:var(--dispw);font-size:clamp(2.6rem,5.6vw,4.3rem);line-height:1.32;letter-spacing:var(--dispt)}
+h2{font-family:var(--disp);font-weight:var(--dispw);font-size:clamp(1.9rem,3.7vw,2.75rem);line-height:1.38;margin-bottom:26px;letter-spacing:var(--dispt)}
+.dsub{font-size:clamp(1.28rem,1.9vw,1.5rem);line-height:2.0;color:var(--sub);max-width:78ch}
+.dsub b{color:var(--text);font-weight:700}
+.num{font-family:var(--mono)} .accn{color:var(--acc);font-weight:700}
+
+/* ══════════ 4. 강조 시스템 5단계 ══════════ */
+mark.ink{background:var(--ink);color:var(--bg);padding:2px 11px;border-radius:var(--chipr);font-weight:700;white-space:nowrap}
+.u-ink{border-bottom:4px solid var(--ink);font-weight:700;color:var(--text);padding-bottom:1px}
+.u-hl{background:linear-gradient(transparent 58%,var(--hl) 58%);font-weight:700;color:var(--text);padding:0 2px}
+.u-red{border-bottom:4px solid var(--red);font-weight:700;color:var(--text);padding-bottom:1px}
+
+/* ══════════ 5. 강의 컴포넌트 ══════════ */
+.card{background:var(--card);border:var(--cardb);border-radius:var(--cardr);padding:20px 22px;box-shadow:var(--cards);line-height:1.65}
+.card--key{border-left:5px solid var(--ink)}
+.grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:38px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.badge{display:inline-block;padding:4px 14px;font-size:.96rem;font-weight:700;border:1.5px solid var(--ink);
+  color:var(--text);border-radius:999px;vertical-align:middle;margin-left:12px}
+.stat{text-align:center}
+.stat .v{font-family:var(--mono);font-weight:600;font-size:clamp(1.85rem,3vw,2.5rem);color:var(--acc)}
+.stat .l{font-size:1rem;color:var(--muted);margin-top:9px;line-height:1.55}
+ol.agenda{list-style:none;counter-reset:n;display:grid;gap:12px;max-width:760px;margin:0 auto}
+ol.agenda li{counter-increment:n;display:flex;gap:18px;align-items:baseline;background:var(--card);
+  border:var(--cardb);border-radius:var(--cardr);padding:19px 24px;box-shadow:var(--cards);font-size:1.32rem;line-height:1.6}
+ol.agenda li::before{content:counter(n,decimal-leading-zero);font-family:var(--mono);font-weight:600;color:var(--acc)}
+table.tbl{width:100%;border-collapse:collapse;background:var(--card);border:var(--cardb);border-radius:var(--cardr);overflow:hidden;box-shadow:var(--cards)}
+.tbl thead{background:var(--thead)}
+.tbl th,.tbl td{padding:15px 17px;text-align:left;font-size:1.14rem;line-height:1.55}
+.tbl td{border-top:1px solid var(--line)}
+.tbl td.num{text-align:right}
+.quote{font-family:var(--disp);font-weight:600;font-size:clamp(1.6rem,2.9vw,2.3rem);line-height:1.75;text-align:center;max-width:42rem;margin:0 auto}
+.quote::before{content:'"';color:var(--acc);font-size:1.4em}
+.quote::after{content:'"';color:var(--acc);font-size:1.4em}
+figure.diagram{background:var(--card);border:var(--cardb);border-radius:var(--cardr);box-shadow:var(--cards);padding:18px}
+figure.diagram figcaption{font-size:.88rem;color:var(--muted);text-align:center;margin-top:9px}
+ul.points{list-style:none;display:grid;gap:18px;margin-top:22px}
+ul.points li{display:flex;gap:16px;align-items:baseline;font-size:1.3rem;line-height:1.9}
+ul.points li i{font-style:normal;font-family:var(--mono);font-weight:600;color:var(--acc);font-size:1.05rem}
+.chipwrap{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.chip{padding:8px 17px;border-radius:20px;background:var(--card);border:1.5px solid var(--acc);
+  font-size:1.02rem;font-weight:700;color:var(--acc)}
+.foot-note{font-size:1.0rem;color:var(--muted);margin-top:18px;line-height:1.6}
+.graph-box{background:var(--card);border:var(--cardb);border-radius:var(--cardr);box-shadow:var(--cards);
+  position:relative;width:100%;overflow:hidden}
+.graph-legend{position:absolute;top:10px;left:12px;display:flex;flex-direction:column;gap:4px;
+  background:rgba(255,255,255,.85);padding:8px 11px;border-radius:10px;font-size:.82rem;backdrop-filter:blur(4px)}
+.graph-legend .li{display:flex;align-items:center;gap:6px;color:var(--text);font-weight:600}
+.graph-legend .sw{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* ══════════ 6. 필기 캔버스 + 발표 툴바 (수정 금지) ══════════ */
+#inkpad{position:fixed;inset:0;z-index:60;pointer-events:none;touch-action:none}
+#toolbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:70;display:flex;gap:6px;align-items:center;
+  background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);
+  border-radius:999px;padding:6px 10px;box-shadow:var(--cards),0 4px 20px rgba(0,0,0,.05);transition:top .35s ease}
+#toolbar.hidden{top:-72px}
+.tbtn{border:none;background:transparent;font-family:var(--sans);font-size:.98rem;font-weight:600;color:var(--sub);
+  padding:7px 10px;border-radius:999px;cursor:pointer;transition:.2s;white-space:nowrap}
+.tbtn:hover{background:var(--thead);color:var(--text)}
+.tbtn.on{background:var(--ink);color:var(--bg)}
+.tbtn.present{background:var(--present-bg);color:var(--present-fg)}
+.tbtn.present.live{background:var(--red);color:#fff}
+#toolbar .sep{width:1px;height:20px;background:var(--line)}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:.15s}
+.dot.on{border-color:var(--text);transform:scale(1.12)}
+#tbHandle{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:69;background:var(--card);
+  border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;padding:1px 16px;
+  cursor:pointer;color:var(--muted);display:none}
+#toolbar.hidden ~ #tbHandle{display:block}
+@media(max-width:820px){.tbtn .label-full{display:none}}
+
+/* ══════════ 7. 접근성 · 인쇄 ══════════ */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  html,body{overflow:visible}
+  #toolbar,#tbHandle,#inkpad,.progress,.pager,.hint{display:none!important}
+  .slide{position:relative;opacity:1;visibility:visible;transform:none;page-break-after:always;height:100vh}
+  .frag{opacity:1;transform:none}
+}
+</style>
+</head>
+<body data-theme="">
+
+<div id="deck">
+
+  <!-- ▣ S1(0). 표지 -->
+  <section class="slide cover">
+    <div class="slide-inner" style="text-align:center">
+      <div class="kicker">TITAN Lecture · 특강</div>
+      <h1><span class="num">2026</span>년, <mark class="ink">AI 투자</mark> 특강</h1>
+      <p class="dsub" style="margin:22px auto 0;text-align:center">AI 초격차 투자! — 병목 위에 서 있고, 가격 결정권을 쥔 <span class="u-ink">1등</span>을 찾는 법.</p>
+      <p style="margin-top:30px;color:var(--muted);font-size:1.06rem">김형석 · 플랜엑스솔루션(주) 대표 · <span class="num">2026</span></p>
+    </div>
+  </section>
+
+  <!-- ▣ S2(1). 강사 소개 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2 style="text-align:center">강사 소개 — <mark class="ink">김형석</mark></h2>
+      <div class="grid2" style="grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card frag">
+          <div class="kicker" style="margin-bottom:8px">학력</div>
+          <ul class="points" style="margin-top:0;gap:8px">
+            <li style="font-size:1.08rem">연세대 작업치료학과 · 컴퓨터공학 졸업.</li>
+            <li style="font-size:1.08rem">한국외국어대 경영 · 금융 석사.</li>
+            <li>강원대 데이터사이언스 석사 과정.</li>
+          </ul>
+        </div>
+        <div class="card frag">
+          <div class="kicker" style="margin-bottom:8px">현재</div>
+          <ul class="points" style="margin-top:0;gap:8px">
+            <li style="font-size:1.08rem">플랜엑스솔루션(주) 대표.</li>
+            <li style="font-size:1.08rem">광운대학교 겸임교수.</li>
+            <li style="font-size:1.08rem">춘천 청소년1388 지원단 부단장.</li>
+          </ul>
+        </div>
+        <div class="card frag">
+          <div class="kicker" style="margin-bottom:8px">금융 · 출강</div>
+          <ul class="points" style="margin-top:0;gap:8px">
+            <li style="font-size:1.08rem">한국투자증권 강남 GWM센터 FA.</li>
+            <li style="font-size:1.08rem">한림대 · 강원대 · 광운대 출강.</li>
+            <li style="font-size:1.08rem">춘천여성인력센터 · 공무원연수원 출강.</li>
+          </ul>
+        </div>
+        <div class="card frag">
+          <div class="kicker" style="margin-bottom:8px">사업 — AI × 금융 자동화</div>
+          <ul class="points" style="margin-top:0;gap:8px">
+            <li style="font-size:1.08rem">선물 · 주식 자동매매 개발 완료, 특허 출원.</li>
+            <li style="font-size:1.08rem">AI 업무 자동화 · 금융 투자 자동화 사업.</li>
+            <li style="font-size:1.08rem">2027년 완성형 자동화 시대 진입 목표.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S3(2). 오늘의 여정 — TOC 그래프 -->
+  <section class="slide">
+    <div class="slide-inner" style="max-width:1080px">
+      <h2 style="text-align:center">오늘의 여정 — <mark class="ink">투자의 흐름</mark></h2>
+      <p class="dsub" style="text-align:center;margin:0 auto 18px">원을 클릭하면 해당 장으로 바로 이동합니다.<br>빈 화면을 클릭하면 다음 슬라이드로 진행됩니다.</p>
+      <div class="graph-box" id="tocBox" style="height:52vh">
+        <svg id="tocGraph" style="display:block;width:100%;height:100%"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CHAPTER A — 투자에 변하지 않는 진리 5원칙 ═══════════════ -->
+
+  <!-- ▣ S4(3). A 챕터 표지 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">CHAPTER 01</div>
+      <h2 style="text-align:center">투자에 변하지 않는 <mark class="ink">진리 5원칙</mark></h2>
+      <ol class="agenda">
+        <li class="frag">원칙 1 — 시간의 확장과 일그러짐 (역발상)</li>
+        <li class="frag">원칙 2 — 돈의 3가지 힘 (버는 · 지키는 · 쓰는 힘)</li>
+        <li class="frag">원칙 3 — 상대성의 원리 (그 분야의 1등에 투자하라)</li>
+        <li class="frag">원칙 4 — 끌어당김의 법칙 (확신이 기회를 보게 한다)</li>
+        <li class="frag">원칙 5 — 부의 생성 원리 (병목 × 가격결정권 = 10배거)</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ▣ S5(4). 원칙1 시간의 확장과 일그러짐 -->
+  <section class="slide" style="background:var(--hero)">
+    <div class="slide-inner">
+      <div class="kicker" style="text-align:center">원칙 01</div>
+      <p class="quote">지금은 시간의 확장 구간이다.<br>그러나 때로 시간은 일그러진다.</p>
+      <p class="dsub frag" style="text-align:center;margin:20px auto 28px">조정장(일그러짐)은 주가가 잠시 <span class="u-ink">과거로</span> 돌아가는 현상일 뿐이다.<br>
+      기업의 가치가 그대로라면, 싸진 것은 가격이지 미래가 아니다.</p>
+      <div class="grid3 frag">
+        <div class="card"><div class="kicker" style="margin-bottom:6px">① 확장 구간</div>
+          <p class="dsub" style="font-size:1.06rem">시장 전체가 오르며 "누구나 버는 것처럼" 보인다.<br>실력과 운이 구분되지 않는다.</p></div>
+        <div class="card"><div class="kicker" style="margin-bottom:6px">② 일그러짐 (조정)</div>
+          <p class="dsub" style="font-size:1.06rem">대부분은 공포에 판다.<br>기업의 밸류와 미래 성장 가치는 그대로다.</p></div>
+        <div class="card"><div class="kicker" style="margin-bottom:6px">③ 확신의 역발상</div>
+          <p class="dsub" style="font-size:1.06rem"><span class="u-hl">믿음이 아닌 확신</span>을 가진 자만 과감하게 산다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S6(5). 원칙2 돈의 3가지 힘 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">원칙 02</div>
+      <h2>돈의 <mark class="ink">3가지 힘</mark> — 버는 힘 · 지키는 힘 · 쓰는 힘</h2>
+      <div class="grid3" style="margin-bottom:26px">
+        <div class="card card--key frag" style="padding:26px 24px">
+          <div style="font-size:1.7rem;margin-bottom:6px">⚔️</div>
+          <div class="kicker" style="margin-bottom:8px">버는 힘</div>
+          <p class="dsub" style="font-size:1.14rem">주도섹터 · 주도주에 올라탄다.<br>수익의 엔진은 언제나 <span class="u-ink">주도주</span>에서 나온다.</p></div>
+        <div class="card card--key frag" style="padding:26px 24px">
+          <div style="font-size:1.7rem;margin-bottom:6px">🛡️</div>
+          <div class="kicker" style="margin-bottom:8px">지키는 힘</div>
+          <p class="dsub" style="font-size:1.14rem">실적 + 배당률 + 모멘텀 3박자.<br><span class="u-red">배당만 높고 주가가 죽은 함정</span>은 제외.</p></div>
+        <div class="card card--key frag" style="padding:26px 24px">
+          <div style="font-size:1.7rem;margin-bottom:6px">💸</div>
+          <div class="kicker" style="margin-bottom:8px">쓰는 힘</div>
+          <p class="dsub" style="font-size:1.14rem">소비가 아니라 구조에 쓴다.<br>돈이 <span class="u-hl">돈을 벌게</span> 만드는 것이 진짜 쓰는 힘이다.</p></div>
+      </div>
+      <div class="kicker frag" style="margin-bottom:14px">쓰는 힘의 5가지 실전 구조</div>
+      <div class="grid5 frag">
+        <div class="card" style="padding:18px 14px">
+          <div style="font-size:1.35rem;margin-bottom:6px">🔁</div>
+          <div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">복리 효과</div>
+          <p class="dsub" style="font-size:.92rem;line-height:1.55">배당 · 이자를 재투자해 눈덩이를 굴린다.</p></div>
+        <div class="card" style="padding:18px 14px">
+          <div style="font-size:1.35rem;margin-bottom:6px">🏗️</div>
+          <div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">레버리지 효과</div>
+          <p class="dsub" style="font-size:.92rem;line-height:1.55">감당 가능한 좋은 부채로 자산 규모를 키운다.</p></div>
+        <div class="card" style="padding:18px 14px">
+          <div style="font-size:1.35rem;margin-bottom:6px">🏦</div>
+          <div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">금리 + α 안정형</div>
+          <p class="dsub" style="font-size:.92rem;line-height:1.55">예금 금리보다 높은 우량 자산에 대기시킨다.</p></div>
+        <div class="card" style="padding:18px 14px">
+          <div style="font-size:1.35rem;margin-bottom:6px">🧭</div>
+          <div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">스마트머니 추종</div>
+          <p class="dsub" style="font-size:.92rem;line-height:1.55">연기금 · 큰손의 자금 흐름을 따라간다.</p></div>
+        <div class="card" style="padding:18px 14px">
+          <div style="font-size:1.35rem;margin-bottom:6px">📊</div>
+          <div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">지수 · ETF 방향성</div>
+          <p class="dsub" style="font-size:.92rem;line-height:1.55">종목을 못 골라도 시대의 흐름은 탈 수 있다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S7(6). 원칙3 상대성의 원리 (브리지) -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">원칙 03</div>
+      <h2>상대성의 원리 — <mark class="ink">그 분야의 1등</mark>에 투자하라</h2>
+      <p class="dsub">자본은 멱법칙을 따른다.<br>국가에서 기업으로, 기업에서 밸류체인으로 — 같은 원리가 반복된다.</p>
+      <figure class="diagram frag" style="margin-top:20px">
+        <svg viewBox="0 0 900 200" width="100%" role="img" aria-label="상대성의 원리 사다리 요약">
+          <g font-family="Pretendard Variable, sans-serif" font-weight="700">
+            <rect x="10" y="60" width="190" height="80" rx="12" fill="var(--acc)" opacity=".18"/>
+            <text x="105" y="95" text-anchor="middle" font-size="14" fill="var(--text)">국가 1등</text>
+            <text x="105" y="118" text-anchor="middle" font-size="15" fill="var(--acc)">미국</text>
+            <text x="230" y="105" text-anchor="middle" font-size="20" fill="var(--muted)">→</text>
+            <rect x="260" y="60" width="190" height="80" rx="12" fill="var(--acc)" opacity=".18"/>
+            <text x="355" y="95" text-anchor="middle" font-size="14" fill="var(--text)">미국 중 1등</text>
+            <text x="355" y="118" text-anchor="middle" font-size="15" fill="var(--acc)">엔비디아</text>
+            <text x="480" y="105" text-anchor="middle" font-size="20" fill="var(--muted)">→</text>
+            <rect x="510" y="60" width="190" height="80" rx="12" fill="var(--acc)" opacity=".18"/>
+            <text x="605" y="95" text-anchor="middle" font-size="14" fill="var(--text)">한국 중 1등</text>
+            <text x="605" y="118" text-anchor="middle" font-size="14" fill="var(--acc)">SK하이닉스 · 삼성</text>
+            <text x="730" y="105" text-anchor="middle" font-size="20" fill="var(--muted)">→</text>
+            <rect x="760" y="60" width="135" height="80" rx="12" fill="var(--ink)" opacity=".9"/>
+            <text x="827" y="95" text-anchor="middle" font-size="14" fill="var(--bg)">낙수 × 병목</text>
+            <text x="827" y="118" text-anchor="middle" font-size="14" fill="var(--bg)">밸류체인</text>
+          </g>
+        </svg>
+        <figcaption>이 흐름의 전체 지도는 3장 "AI 핵심 섹터 및 주도주 지도"에서 라이브로 확인합니다.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ▣ S8(7). 원칙4·5 끌어당김의 법칙 + 부의 생성 원리 (클라이맥스) -->
+  <section class="slide" style="background:var(--hero)">
+    <div class="slide-inner">
+      <div class="kicker" style="text-align:center">원칙 04 · 05</div>
+      <h2 style="text-align:center">끌어당김의 법칙과 <mark class="ink">부의 생성 원리</mark></h2>
+      <div class="grid2 frag" style="margin:8px 0 28px">
+        <div class="card">
+          <div class="kicker" style="margin-bottom:6px">원칙 04 · 끌어당김의 법칙</div>
+          <p class="dsub" style="font-size:1.08rem">정보는 이미 모두에게 공개되어 있다.<br>차이를 만드는 것은 <span class="u-ink">해석력</span>과 <span class="u-ink">확신</span>이다.<br>준비된 눈에만 병목이 보인다.</p>
+        </div>
+        <div class="card">
+          <div class="kicker" style="margin-bottom:6px">원칙 05 · 부의 생성 원리</div>
+          <p class="dsub" style="font-size:1.08rem">부는 <span class="u-hl">병목</span> 위에서, <span class="u-hl">가격 결정권</span>을 쥔 자리에서 생성된다.<br>그 자리는 언제나 그 분야의 1등이다.</p>
+        </div>
+      </div>
+      <p class="quote frag">신은 나에게 돈을 주지 않고,<br>기회를 줄 뿐이다.</p>
+      <p class="dsub frag" style="text-align:center;margin:18px auto 6px">그 기회는 — <span class="u-ink">병목 위에 서 있고, 가격 결정권을 쥔 1등</span>의 모습으로 온다.</p>
+      <p style="text-align:center;margin-top:10px;font-family:var(--disp);font-weight:900;font-size:clamp(1.1rem,2vw,1.5rem);color:var(--acc)" class="frag">— 이것이 10배거의 기본 법칙이다.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CHAPTER B — 한국 vs 미국 주식시장 투자 비교 ═══════════════ -->
+
+  <!-- ▣ S9(8). B 챕터 표지 + 수익률 비교 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">CHAPTER 02</div>
+      <h2>한국 <mark class="ink">vs</mark> 미국 — 어디에 투자할 것인가</h2>
+      <p class="dsub">수익률과 세금, 두 축으로 냉정하게 비교합니다.</p>
+      <div class="grid3" style="margin-top:20px">
+        <div class="card stat frag"><div class="v">약 10~11%</div><div class="l">S&P500 장기 연평균 총수익률<br>(배당재투자 포함, 참고용)</div></div>
+        <div class="card stat frag"><div class="v">약 6~7%</div><div class="l">코스피 장기 연평균 총수익률<br>(배당 포함, 참고용)</div></div>
+        <div class="card stat frag"><div class="v" style="font-size:1.5rem;white-space:nowrap"><span class="u-red">코리아 디스카운트</span></div><div class="l">지배구조·배당성향이<br>저평가의 구조적 원인</div></div>
+      </div>
+      <p class="foot-note frag">※ 기간·환율·측정 구간에 따라 수치는 달라질 수 있는 참고용 장기 평균입니다. 투자 판단의 근거 자료로 단독 사용하지 마세요.</p>
+    </div>
+  </section>
+
+  <!-- ▣ S10(9). 세금 비교표 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>세금 비교 — <mark class="ink">2026년 기준</mark></h2>
+      <table class="tbl frag" style="margin:2px 0 6px">
+        <thead><tr><th>구분</th><th>한국 주식 (국내 투자자)</th><th>미국 주식 (한국 거주자, 해외투자)</th></tr></thead>
+        <tbody>
+          <tr><td><b>양도소득세</b></td><td>대주주가 아니면 <span class="u-hl">비과세</span></td><td>연 250만 원 공제 후 초과분 <b>22%</b></td></tr>
+          <tr><td><b>배당소득세</b></td><td>15.4% 원천징수 (2천만 원 초과 시 종합과세.<br>2026~28년 고배당 요건 충족 시 분리과세 최대 30%)</td><td>미국 원천 배당세 부과 후 국내 배당소득세 조정</td></tr>
+          <tr><td><b>거래세</b></td><td>코스피 0.05% · 코스닥 0.20%</td><td>사실상 없음 (거래소 자체 수수료만)</td></tr>
+          <tr><td><b>특이사항</b></td><td>금융투자소득세(금투세)는 <span class="u-ink">2024.12 폐지 확정</span> — 2026년 현재 미시행</td><td>국내 주식과 손익통산 <span class="u-red">불가</span>, 매년 개별 정산</td></tr>
+        </tbody>
+      </table>
+
+      <div class="kicker frag" style="margin:18px 0 12px">💡 ISA 계좌 — 세금 비교표에 없는 절세 무기</div>
+      <div class="grid4 frag" style="margin-bottom:12px">
+        <div class="card stat" style="padding:14px 12px"><div class="v" style="font-size:1.4rem">200 / 400만</div><div class="l" style="font-size:.86rem;margin-top:5px">여기까지는<br><b>세금이 0원</b>이다</div></div>
+        <div class="card stat" style="padding:14px 12px"><div class="v" style="font-size:1.4rem">9.9%</div><div class="l" style="font-size:.86rem;margin-top:5px">넘는 만큼만<br>원래(15.4%)보다 적게</div></div>
+        <div class="card stat" style="padding:14px 12px"><div class="v" style="font-size:1.4rem">연 2,000만</div><div class="l" style="font-size:.86rem;margin-top:5px">1년에 넣을 수 있는<br>최대 금액</div></div>
+        <div class="card stat" style="padding:14px 12px"><div class="v" style="font-size:1.4rem">3년</div><div class="l" style="font-size:.86rem;margin-top:5px">이 기간은<br>묶어둬야 한다</div></div>
+      </div>
+      <div class="card card--key frag" style="padding:16px 20px">
+        <p class="dsub" style="font-size:.98rem;line-height:1.65">📌 <b>쉽게 말하면</b> — 배당으로 1년에 500만 원을 벌었다면, 일반 계좌는 <span class="u-red">77만 원</span>을 세금으로 뗀다.
+        서민형 ISA면 400만 원까지 공짜, 나머지 100만 원만 9.9%(9만 9천 원) — <span class="u-hl">약 67만 원을 아낀다</span>.
+        게다가 계좌 안 여러 상품의 이익·손실을 합쳐서(<span class="u-ink">손익통산</span>) 순이익에만 세금을 매기고, 3년 뒤 연금계좌로 옮기면 옮긴 돈의 10%(최대 300만 원)를 세액공제로 한 번 더 돌려받는다.</p>
+      </div>
+
+      <p class="foot-note frag">※ 세무 자문 아님. ISA 비과세 한도 확대(500만/1,000만 원)는 2026년 세법 개정안의 추진 사항으로 아직 입법 전입니다. 세무사 상담을 권장합니다.</p>
+    </div>
+  </section>
+
+  <!-- ▣ S11(10). B 결론 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2 style="text-align:center">실전 팁 — <mark class="ink">세후 수익률</mark>을 챙겨라</h2>
+      <div class="grid3 frag" style="margin-bottom:26px">
+        <div class="card stat" style="padding:22px 16px"><div class="v">최대 30%</div><div class="l">2026~28년 한시<br>고배당 분리과세 세율</div></div>
+        <div class="card stat" style="padding:22px 16px"><div class="v">250만 원</div><div class="l">해외주식 양도소득<br>연간 기본공제</div></div>
+        <div class="card stat" style="padding:22px 16px"><div class="v"><span class="u-hl">ISA 계좌</span></div><div class="l">국내상장 해외ETF<br>세금 이연·절세 통로</div></div>
+      </div>
+      <ul class="points">
+        <li class="frag"><i>01</i><span>ISA 계좌 — 국내 상장 해외 ETF를 ISA 안에서 운용하면 세금 부담을 줄일 수 있다.</span></li>
+        <li class="frag"><i>02</i><span>2026~28년 한시 — 고배당 요건 충족 기업은 분리과세 최대 30%로, <span class="u-hl">국내 고배당주의 세후 매력</span>이 커졌다.</span></li>
+        <li class="frag"><i>03</i><span>2026년 한시 조치 — 해외주식을 매도해 국내주식으로 전환하면 양도세 일부 감면 혜택이 있다. <span class="u-red">조건과 기한은 반드시 확인</span>.</span></li>
+        <li class="frag"><i>04</i><span>결론: 수익률만 볼 것이 아니라, <b>세후 실수령액</b>으로 비교하는 습관이 진짜 실력이다.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CHAPTER C — AI 핵심 섹터 및 주도주 지도 (확장) ═══════════════ -->
+
+  <!-- ▣ S12(11). C 챕터 표지 + 패권 7가지 통제 -->
+  <section class="slide">
+    <div class="slide-inner" style="max-width:1180px">
+      <div class="kicker">CHAPTER 03</div>
+      <h2 style="margin-bottom:10px">패권국이 놓지 않는 <mark class="ink">7가지 통제</mark></h2>
+      <p class="dsub frag" style="margin-bottom:14px">일곱 개의 통제는 흩어져 있지 않다. 지금은 모두 <span class="u-ink">AI</span>로 수렴하고,<br>
+      그렇게 완성된 AI가 다시 각 산업과 국가의 <span class="u-hl">경쟁력</span>을 결정하는 구조다.</p>
+      <div class="graph-box frag" id="hegBox" style="height:52vh">
+        <svg id="hegGraph" style="display:block;width:100%;height:100%"></svg>
+        <div class="graph-legend" id="hegLegend"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S13(12). 상대성 사다리 (full) -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>낙수효과 × 병목 — <mark class="ink">1등의 돈이 흐르는 길목</mark></h2>
+      <div class="grid4 frag">
+        <div class="card" style="padding:22px 16px"><div class="kicker" style="margin-bottom:6px">국가 1등</div><div style="font-family:var(--disp);font-weight:900;font-size:1.5rem">🇺🇸 미국</div>
+          <p class="dsub" style="font-size:.94rem;margin-top:8px">7가지 통제를 모두 쥔 유일한 나라.</p></div>
+        <div class="card" style="padding:22px 16px"><div class="kicker" style="margin-bottom:6px">미국 중 1등</div><div style="font-family:var(--disp);font-weight:900;font-size:1.5rem">엔비디아</div>
+          <p class="dsub" style="font-size:.94rem;margin-top:8px">AI 시대의 삽과 곡괭이를 독점 공급.</p></div>
+        <div class="card" style="padding:22px 16px"><div class="kicker" style="margin-bottom:6px">한국 중 1등</div><div style="font-family:var(--disp);font-weight:900;font-size:1.3rem">SK하이닉스<br>삼성전자</div>
+          <p class="dsub" style="font-size:.94rem;margin-top:8px">엔비디아 심장에 들어가는 HBM 양강.</p></div>
+        <div class="card" style="background:var(--ink);padding:22px 16px"><div class="kicker" style="margin-bottom:6px;color:var(--bg)">밸류체인 병목</div><div style="font-family:var(--disp);font-weight:900;font-size:1.25rem;color:var(--bg)">한미반도체<br>리노공업</div>
+          <p class="dsub" style="font-size:.94rem;margin-top:8px;color:var(--bg);opacity:.85">대체 불가능한 자리에서 낙수를 받는다.</p></div>
+      </div>
+      <div class="kicker frag" style="margin:26px 0 14px">병목이 되는 3가지 조건</div>
+      <div class="grid3 frag">
+        <div class="card" style="padding:18px 16px"><div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">① 독점적 기술 · 점유율</div>
+          <p class="dsub" style="font-size:.92rem">대체 공급자가 사실상 없다.</p></div>
+        <div class="card" style="padding:18px 16px"><div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">② 증설 → 매출 직결</div>
+          <p class="dsub" style="font-size:.92rem">1등의 투자 확대가 곧바로 매출로 이어진다.</p></div>
+        <div class="card" style="padding:18px 16px"><div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">③ 고객 분산</div>
+          <p class="dsub" style="font-size:.92rem">한 고객사에 몰리지 않아 리스크가 낮다.</p></div>
+      </div>
+      <p class="dsub frag" style="margin-top:18px">다음 슬라이드에서 이 전체 지도를 <span class="u-ink">라이브 그래프</span>로 직접 클릭하며 확인합니다.</p>
+    </div>
+  </section>
+
+  <!-- ▣ S14(13). AI 산업 5단계 타임라인 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>AI 산업 진화 <mark class="ink">5단계</mark> — 우리는 지금 어디에</h2>
+      <div class="grid5 frag">
+        <div class="card" style="padding:20px 14px"><div class="kicker" style="margin-bottom:8px;font-size:.85rem">P1 · 23~24</div><div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">학습의 시대</div><p class="dsub" style="font-size:.9rem">거대 모델 훈련 경쟁.<br>GPU 독주 → HBM 점화.</p></div>
+        <div class="card" style="border-top:4px solid var(--acc);padding:20px 14px"><div class="kicker" style="margin-bottom:8px;font-size:.85rem">P2 · 25~26</div><div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">🔥 추론·메모리</div><p class="dsub" style="font-size:.9rem">HBM4 세대교체.<br>절정 통과 중.</p></div>
+        <div class="card" style="border-top:4px solid var(--red);padding:20px 14px"><div class="kicker" style="margin-bottom:8px;font-size:.85rem">P3 · 26~28</div><div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">⚡ 전력 병목</div><p class="dsub" style="font-size:.9rem">변압기 대기 3~5년.<br>가속 진입.</p></div>
+        <div class="card" style="padding:20px 14px"><div class="kicker" style="margin-bottom:8px;font-size:.85rem">P4 · 27~30</div><div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">🌱 피지컬 AI</div><p class="dsub" style="font-size:.9rem">휴머노이드 양산.<br>태동 구간.</p></div>
+        <div class="card" style="padding:20px 14px"><div class="kicker" style="margin-bottom:8px;font-size:.85rem">P5 · 30+</div><div style="font-weight:700;font-size:1.02rem;margin-bottom:6px">자율 제조</div><p class="dsub" style="font-size:.9rem">AI 에이전트가<br>물리 세계를 운영.</p></div>
+      </div>
+      <div class="card card--key frag" style="margin-top:24px;text-align:center;padding:20px">
+        <p class="dsub" style="font-size:1.14rem">▼ <span class="u-hl">2026년 7월 현재</span> — P2 절정 · P3 가속 · P4 태동이 동시에 겹치는 구간</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S14b(14). 엔비디아 다음은? — 병목의 이동 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">CHAPTER 03 · 다음 병목</div>
+      <h2>엔비디아 다음은? — <mark class="ink">병목의 이동</mark></h2>
+      <p class="dsub frag" style="margin-bottom:20px">"제2의 엔비디아"라는 단일 종목은 없다. <span class="u-ink">병목의 위치 자체가 이동</span>할 뿐이다.<br>
+      GPU가 아무리 늘어도, 그걸 조립하고 연결하는 다음 단계가 못 따라가면 거기가 새 병목이 된다.</p>
+      <div class="grid2 frag" style="gap:20px">
+        <div class="card card--key" style="padding:24px 22px">
+          <div style="font-size:1.6rem;margin-bottom:8px">🧩</div>
+          <div class="kicker" style="margin-bottom:8px">① 첨단 패키징 — 만드는 곳에서 조립하는 곳으로</div>
+          <p class="dsub" style="font-size:1.06rem">TSMC의 CoWoS 패키징이 그동안 사실상 독점이었다.<br>
+          최근 <span class="u-hl">인텔 EMIB 수율이 90%대</span>에 진입하며 빅테크의 제작 의뢰가 몰리기 시작했다.<br>
+          GPU를 아무리 잘 만들어도, HBM과 로직을 하나로 잇는 패키징이 못 따라가면 전체 생산이 막힌다.</p>
+        </div>
+        <div class="card card--key" style="padding:24px 22px">
+          <div style="font-size:1.6rem;margin-bottom:8px">💡</div>
+          <div class="kicker" style="margin-bottom:8px">② 광통신 — 데이터를 옮기는 속도가 병목이 된다</div>
+          <p class="dsub" style="font-size:1.06rem">AI 클러스터가 커질수록 GPU 수만 개 사이의 데이터 이동이 느려진다.<br>
+          해법은 전기신호를 <span class="u-ink">광신호로 전환</span>하는 것.<br>
+          엔비디아조차 Lumentum·Coherent에 각각 최대 20억 달러를 투자했다.</p>
+        </div>
+      </div>
+      <div class="card frag" style="margin-top:22px;padding:18px 24px;background:var(--accent-bg,var(--card))">
+        <p class="dsub" style="font-size:1.02rem">🔗 <b>이미 배운 두 병목과 이어진다</b> — 전력(P3)·피지컬 AI(P4)에 이어, 이번엔 패키징과 광통신이다.<br>
+        AI의 병목은 사라지지 않고 <span class="u-hl">계속 하드웨어의 물리적 한계 쪽으로 옮겨간다</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S14c(15). 커스텀 ASIC 시대 + 엔비디아의 재정의 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">CHAPTER 03 · 커스텀 반도체</div>
+      <h2>GPU 절대 의존의 종말 — <mark class="ink">커스텀 ASIC의 시대</mark></h2>
+      <p class="dsub frag" style="margin-bottom:18px">추론 비용을 줄여야 하는 빅테크들이 엔비디아 의존도를 낮추려 하고 있고, 이미 어느 정도 진행됐다.</p>
+      <div class="grid3 frag">
+        <div class="card" style="padding:20px 16px"><div style="font-size:1.4rem;margin-bottom:6px">🔍</div><div class="kicker" style="margin-bottom:6px">구글 · TPU</div>
+          <p class="dsub" style="font-size:.98rem">8세대 자체 ASIC.<br>학습·추론 분리 설계, 외부 판매도 시작.</p></div>
+        <div class="card" style="padding:20px 16px"><div style="font-size:1.4rem;margin-bottom:6px">📦</div><div class="kicker" style="margin-bottom:6px">아마존 · Trainium/Inferentia</div>
+          <p class="dsub" style="font-size:.98rem">학습용(Trainium)과 추론용(Inferentia)을 처음부터 분리.<br>워크로드별 최적화.</p></div>
+        <div class="card" style="padding:20px 16px"><div style="font-size:1.4rem;margin-bottom:6px">∞</div><div class="kicker" style="margin-bottom:6px">메타 · MTIA</div>
+          <p class="dsub" style="font-size:.98rem">자체 ASIC(MTIA) 개발.<br>1GW급 자체 컴퓨팅 인프라 구축 중.</p></div>
+      </div>
+      <div class="card card--key frag" style="margin-top:22px;padding:22px 26px">
+        <div class="kicker" style="margin-bottom:8px">🔄 그렇다면 엔비디아는? — 스스로 재정의하고 있다</div>
+        <p class="dsub" style="font-size:1.04rem">GTC 2026에서 젠슨 황은 엔비디아를 <span class="u-ink">"칩부터 지능 공장까지 제공하는 수직 통합 컴퓨팅 기업"</span>으로 재정의했다.<br>
+        차세대 아키텍처 '베라 루빈'은 CPU·GPU·네트워크·메모리·보안을 하나로 묶은 랙 스케일 설계이고,
+        양자컴퓨팅(NVQLink)·6G(AI-RAN)·피지컬 AI(GR00T)까지 사업 범위를 넓혔다.<br>
+        경쟁자에게 자리를 뺏기기보다, <span class="u-hl">스스로 다음 자리를 먼저 차지</span>하는 전략이다.</p>
+      </div>
+      <p class="dsub frag" style="margin-top:16px;text-align:center;font-size:1.06rem">결국 다음 핵심은 <b>하나의 회사</b>가 아니라, <span class="u-ink">병목이 이동할 때마다 그 자리를 차지하는 자</span>다.</p>
+    </div>
+  </section>
+
+  <!-- ▣ S14d(16). ASIC 재설계 수혜 3단계 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">CHAPTER 03 · 반복 수혜 구조</div>
+      <h2>ASIC이 바뀔 때마다 — <mark class="ink">세 번 돈 버는 자리</mark></h2>
+      <p class="dsub frag" style="margin-bottom:20px">설계가 <span class="u-ink">매번 새로 필요하다</span>는 건, 이 구조 자체가 반복 수익을 만든다는 뜻이다.<br>
+      워크로드가 바뀔 때마다 세 자리를 거쳐야 칩 하나가 완성된다.</p>
+      <div class="grid3 frag">
+        <div class="card card--key" style="padding:22px 18px">
+          <div style="font-size:1.5rem;margin-bottom:8px">✏️</div>
+          <div class="kicker" style="margin-bottom:8px">① 설계 대행</div>
+          <p class="dsub" style="font-size:1.0rem">빅테크는 반도체를 처음부터 다 설계할 수 없다.<br>
+          <b>브로드컴</b>이 이 자리를 사실상 독점하며 AI 매출이 2024~25년 약 74% 성장했다.<br>
+          <b>마벨</b>도 같은 역할의 또 다른 강자.</p></div>
+        <div class="card card--key" style="padding:22px 18px">
+          <div style="font-size:1.5rem;margin-bottom:8px">🧩</div>
+          <div class="kicker" style="margin-bottom:8px">② 패키징</div>
+          <p class="dsub" style="font-size:1.0rem">새로 설계된 칩마다 물리적으로 조립·연결해야 한다.<br>
+          <b>한미반도체</b>(TC본더)·<b>HPSP</b>(어닐링)·하나마이크론이 이 자리의 수혜주.</p></div>
+        <div class="card card--key" style="padding:22px 18px">
+          <div style="font-size:1.5rem;margin-bottom:8px">🔬</div>
+          <div class="kicker" style="margin-bottom:8px">③ 테스트</div>
+          <p class="dsub" style="font-size:1.0rem">새 칩마다 정상 작동 여부를 매번 새로 검사해야 한다.<br>
+          <b>리노공업</b>(테스트 소켓), 국내 테크윙·티에스이, 해외 테라다인·어드밴티스트.</p></div>
+      </div>
+      <div class="card card--key frag" style="margin-top:22px;padding:18px 24px">
+        <p class="dsub" style="font-size:1.04rem">🔁 <b>설계가 바뀔 때마다 이 세 자리는 다시 돈을 번다.</b> "누가 제일 잘 만드느냐"의 싸움이 아니라,
+        설계가 반복될 때마다 <span class="u-hl">매번 이익이 발생하는 구조</span> — 앞서 배운 "병목의 이동"과 같은 논리가 ASIC 안에서 한 번 더 반복된다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S15(14). 밸류체인 포스그래프 (라이브) -->
+  <section class="slide">
+    <div class="slide-inner" style="max-width:1120px">
+      <h2 style="margin-bottom:8px">돈의 흐름 연결도 — <mark class="ink">밸류체인 라이브</mark></h2>
+      <p class="dsub" style="margin-bottom:12px;font-size:1.06rem">종목을 클릭하면 무엇을 팔아 돈 버는 회사인지 오른쪽에 표시됩니다.</p>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:14px;height:50vh">
+        <div class="graph-box"><svg id="vcGraph" style="display:block;width:100%;height:100%"></svg>
+          <div class="graph-legend" id="vcLegend"></div>
+        </div>
+        <div class="card" id="vcPanel" style="overflow:auto;font-size:1.0rem">
+          <p class="dsub" style="font-size:1.0rem">👆 노드를 클릭하면<br>회사 설명이 여기 표시됩니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S16(15). 1·2등표 + 영업이익 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>섹터별 <mark class="ink">1등과 2등</mark> — 이익의 폭발</h2>
+      <table class="tbl frag" style="font-size:.96rem">
+        <thead><tr><th>섹터</th><th>👑 1등</th><th>2등</th><th>병목 포인트</th></tr></thead>
+        <tbody>
+          <tr><td>HBM 메모리</td><td><b>SK하이닉스</b></td><td>삼성전자</td><td>HBM4 수율·인증</td></tr>
+          <tr><td>소부장</td><td><b>한미반도체</b></td><td>리노공업 · HPSP</td><td>적층·검사·어닐링</td></tr>
+          <tr><td>전력기기</td><td><b>HD현대일렉트릭</b></td><td>효성중공업</td><td>리드타임 3~5년</td></tr>
+          <tr><td>발전</td><td><b>두산에너빌리티</b></td><td>한전기술</td><td>전력 총량 부족</td></tr>
+          <tr><td>피지컬 AI</td><td><b>레인보우로보틱스</b></td><td>로보티즈(부품)</td><td>양산 전 단계</td></tr>
+        </tbody>
+      </table>
+      <div class="grid2 frag" style="margin-top:16px;gap:16px">
+        <div class="card"><div class="kicker" style="margin-bottom:4px">SK하이닉스 영업이익(E)</div>
+          <p class="dsub" style="font-size:1.02rem">2026년 약 <b>260~280조 원</b> · 2027년 약 <b>380~420조 원</b><br>2026.1Q 확정 영업이익 37.6조 (이익률 약 72%)</p></div>
+        <div class="card"><div class="kicker" style="margin-bottom:4px">삼성전자 영업이익(E)</div>
+          <p class="dsub" style="font-size:1.02rem">2026년 약 <b>338조 원</b> · 2027년 약 <b>494조 원</b><br>증권가 추정, 시점에 따라 변동</p></div>
+      </div>
+      <p class="foot-note frag">※ 증권사 추정치(2026.05 기준). 강의 당일 최신 컨센서스 재확인 필요.</p>
+    </div>
+  </section>
+
+  <!-- ▣ S17(16). 스코어카드 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>병목 × 이익폭발 × 지속성 × <mark class="ink">확장성</mark></h2>
+      <div class="grid5 frag" id="scoreCards"></div>
+      <div class="grid3 frag" style="margin-top:24px">
+        <div class="card" style="padding:20px 16px"><div style="font-weight:700;font-size:1.02rem;margin-bottom:8px">🔗 병목 겹침이 핵심</div>
+          <p class="dsub" style="font-size:.94rem">변압기(3~5년 대기) × 전력 총량 부족.<br>두 병목이 겹치는 교차점이 최종 수혜지.</p></div>
+        <div class="card" style="padding:20px 16px"><div style="font-weight:700;font-size:1.02rem;margin-bottom:8px">💥 이익의 폭발</div>
+          <p class="dsub" style="font-size:.94rem">SK하이닉스 영업이익률 약 72%.<br>병목 위의 기업은 가격 결정권을 갖는다.</p></div>
+        <div class="card" style="padding:20px 16px"><div style="font-weight:700;font-size:1.02rem;margin-bottom:8px">⏳ 지속성 = 수주잔고</div>
+          <p class="dsub" style="font-size:.94rem">전력 인프라 수주잔고 46.6조 원.<br>이익의 가시거리가 3년 이상 확보됐다.</p></div>
+      </div>
+      <p class="foot-note">※ 공개 데이터 기반 상대 비교(0~100) — 절대 지표 아님.</p>
+    </div>
+  </section>
+
+  <!-- ▣ S18(17). AI 장단점 + 4단계 프롬프트 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>AI는 <mark class="ink">양날의 검</mark> — 장단점과 활용법</h2>
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="card frag"><div class="kicker" style="margin-bottom:4px">✅ 장점</div>
+          <p class="dsub" style="font-size:1.0rem">방대한 데이터 처리 · 무감정 실행 · 지식 보완 · 반복 자동화.</p></div>
+        <div class="card frag"><div class="kicker" style="margin-bottom:4px">⚠️ 단점</div>
+          <p class="dsub" style="font-size:1.0rem"><span class="u-red">환각</span> · 최신성 한계 · 과최적화 · 책임은 사람의 몫.</p></div>
+      </div>
+      <div class="kicker frag">AI로 주도섹터 찾는 4단계</div>
+      <ol class="agenda frag" style="max-width:100%">
+        <li>① 주도섹터 발굴 — 수익률·거래대금·수출 3중 상위</li>
+        <li>② 1등 찾기 — 2등과의 격차로 초격차 여부 판정</li>
+        <li>③ 낙수 × 병목 — 독점성·매출직결·고객분산 3조건</li>
+        <li>④ 교차 검증 — 영업이익·수급·밸류에이션으로 재확인</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ▣ S19(18). 자동화 실증 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>강사가 AI로 구축한 <mark class="ink">자동화 시스템</mark></h2>
+      <div class="grid3">
+        <div class="card frag" style="padding:24px 20px"><div style="font-size:1.6rem;margin-bottom:8px">📈</div><div class="kicker" style="margin-bottom:8px">선물·주식·ETF 자동매매</div><p class="dsub" style="font-size:1.06rem">K200 미니선물 자동매매 시스템.<br>전략 판단부터 주문 실행까지 무인 운영.<br>특허 출원 완료.</p></div>
+        <div class="card frag" style="padding:24px 20px"><div style="font-size:1.6rem;margin-bottom:8px">🗄️</div><div class="kicker" style="margin-bottom:8px">데이터 자동화</div><p class="dsub" style="font-size:1.06rem">시세·수급·공시 데이터 자동 수집.<br>AI가 매일 스크리닝과 분석을 수행한다.</p></div>
+        <div class="card frag" style="padding:24px 20px"><div style="font-size:1.6rem;margin-bottom:8px">🔁</div><div class="kicker" style="margin-bottom:8px">주간 리포트 자동 분석</div><p class="dsub" style="font-size:1.06rem">매매 로그를 AI가 주 단위로 분석.<br>보완점을 스스로 찾아 리포트로 제안한다.</p></div>
+      </div>
+      <div class="kicker frag" style="margin:28px 0 14px;text-align:center;display:flex;justify-content:center">매주 반복되는 개선 루프</div>
+      <div class="grid5 frag">
+        <div class="card" style="padding:16px 10px;text-align:center"><div style="font-size:1.3rem;margin-bottom:6px">📜</div><div style="font-weight:700;font-size:.94rem">매매 로그 축적</div></div>
+        <div class="card" style="padding:16px 10px;text-align:center"><div style="font-size:1.3rem;margin-bottom:6px">🤖</div><div style="font-weight:700;font-size:.94rem">AI 주간 분석</div></div>
+        <div class="card" style="padding:16px 10px;text-align:center"><div style="font-size:1.3rem;margin-bottom:6px">🔍</div><div style="font-weight:700;font-size:.94rem">보완점 제안</div></div>
+        <div class="card" style="padding:16px 10px;text-align:center"><div style="font-size:1.3rem;margin-bottom:6px">🛠️</div><div style="font-weight:700;font-size:.94rem">전략 수정</div></div>
+        <div class="card card--key" style="padding:16px 10px;text-align:center"><div style="font-size:1.3rem;margin-bottom:6px">📈</div><div style="font-weight:700;font-size:.94rem">완성도 증가</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CHAPTER D — 차트와 매매신호 ═══════════════ -->
+
+  <!-- ▣ S20(19). D 챕터 표지 + 캔들 기초 -->
+  <section class="slide">
+    <div class="slide-inner grid2">
+      <div>
+        <div class="kicker">CHAPTER 04</div>
+        <h2>차트와 <mark class="ink">매매신호</mark></h2>
+        <p class="dsub">캔들 하나는 하루(또는 한 구간)의 심리 요약이다.<br>
+        몸통은 시가·종가, 꼬리는 그 구간의 극단값을 보여준다.<br>
+        <span class="u-ink">한국 시장 관례 — 상승은 빨강, 하락은 파랑</span>.</p>
+      </div>
+      <figure class="diagram frag">
+        <svg viewBox="0 0 300 260" width="100%" role="img" aria-label="양봉 음봉 캔들 구조">
+          <!-- 양봉(상승, 빨강): from 종가120 to 시가80 상승, 몸통 80~120, 꼬리 위50 아래150 -->
+          <line x1="90" y1="30" x2="90" y2="200" stroke="var(--up)" stroke-width="2"/>
+          <rect x="70" y="80" width="40" height="60" fill="var(--up)"/>
+          <text x="90" y="225" text-anchor="middle" font-size="13" fill="var(--text)" font-weight="700">양봉 (상승)</text>
+          <!-- 음봉(하락, 파랑): 시가100 종가160, 몸통 100~160 -->
+          <line x1="210" y1="40" x2="210" y2="210" stroke="var(--down)" stroke-width="2"/>
+          <rect x="190" y="100" width="40" height="60" fill="var(--down)"/>
+          <text x="210" y="225" text-anchor="middle" font-size="13" fill="var(--text)" font-weight="700">음봉 (하락)</text>
+        </svg>
+        <figcaption>몸통 = 시가·종가 구간, 꼬리 = 구간 내 고가·저가</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ▣ S21(20). 매매신호 3가지 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>대표 매매신호 <mark class="ink">3가지</mark></h2>
+      <div class="grid3">
+        <div class="card frag" style="padding:26px 22px"><div style="font-size:1.7rem;margin-bottom:8px">📊</div><div class="kicker" style="margin-bottom:8px">① 거래량 동반 장대양봉</div>
+          <p class="dsub" style="font-size:1.1rem"><span class="u-hl">평균 거래량의 2배 이상</span>을 동반한 큰 양봉.<br>매수 주체의 힘을 확인하는 신호다.</p></div>
+        <div class="card frag" style="padding:26px 22px"><div style="font-size:1.7rem;margin-bottom:8px">✖️</div><div class="kicker" style="margin-bottom:8px">② 골든크로스</div>
+          <p class="dsub" style="font-size:1.1rem">단기 이동평균선이 장기 이동평균선을<br><span class="u-ink">상향 돌파</span>하는 추세 전환 신호.</p></div>
+        <div class="card frag" style="padding:26px 22px"><div style="font-size:1.7rem;margin-bottom:8px">📈</div><div class="kicker" style="margin-bottom:8px">③ 지지선 돌파</div>
+          <p class="dsub" style="font-size:1.1rem">거래량을 동반해 주요 저항선을<br><span class="u-ink">종가 기준</span>으로 상향 돌파.</p></div>
+      </div>
+      <div class="card card--key frag" style="margin-top:26px;padding:22px 26px">
+        <div class="kicker" style="margin-bottom:8px">💡 실전 조언</div>
+        <p class="dsub" style="font-size:1.1rem">신호 하나만 믿지 마라. <b>세 신호가 겹칠수록</b> 신뢰도가 높아진다.<br>거래량 없는 골든크로스, 저항선 근접 없는 장대양봉은 힘이 약하다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S22(21). 흔한 착시 함정 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>흔한 <mark class="ink">착시 함정</mark></h2>
+      <div class="grid3 frag" style="margin-bottom:26px">
+        <div class="card" style="padding:20px 16px;text-align:center"><div style="font-size:1.5rem;margin-bottom:8px">📊❌</div><div style="font-weight:700;font-size:1rem">거래량 없는 양봉</div></div>
+        <div class="card" style="padding:20px 16px;text-align:center"><div style="font-size:1.5rem;margin-bottom:8px">🐱📉</div><div style="font-weight:700;font-size:1rem">데드캣 바운스</div></div>
+        <div class="card" style="padding:20px 16px;text-align:center"><div style="font-size:1.5rem;margin-bottom:8px">📰⏰</div><div style="font-weight:700;font-size:1rem">뉴스에 산다</div></div>
+      </div>
+      <ul class="points">
+        <li class="frag"><i>01</i><span><span class="u-red">거래량 없는 장대양봉</span> — 힘 없는 상승은 다음날 되돌림 위험이 크다.</span></li>
+        <li class="frag"><i>02</i><span><span class="u-red">데드캣 바운스</span> — 급락 후의 반등을 추세 전환으로 착각하는 함정.</span></li>
+        <li class="frag"><i>03</i><span><span class="u-red">뉴스에 산다</span> — 좋은 뉴스가 이미 주가에 반영된 뒤일 수 있다.</span></li>
+        <li class="frag"><i>04</i><span>신호는 <b>확률</b>이지 <b>확정</b>이 아니다. 손절 원칙과 항상 함께 써야 한다.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════════ CHAPTER E — 결정적 매매 타이밍 ═══════════════ -->
+
+  <!-- ▣ S23(22). E 챕터 표지 + 진입 타이밍 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <div class="kicker">CHAPTER 05</div>
+      <h2>결정적 <mark class="ink">매매 타이밍</mark></h2>
+      <p class="dsub" style="margin-bottom:20px">좋은 종목을 골라도, 타이밍이 틀리면 수익은 나지 않는다.<br>진입은 신중하게, 청산은 원칙대로.</p>
+      <div class="kicker frag" style="margin-bottom:14px">진입 타이밍 3원칙</div>
+      <div class="grid3">
+        <div class="card frag" style="padding:24px 20px"><div style="font-size:1.5rem;margin-bottom:8px">📉</div><div class="kicker" style="margin-bottom:8px">① 눌림목 매수</div>
+          <p class="dsub" style="font-size:1.06rem">상승 추세 중 일시 조정에서<br>분할로 매수한다.</p></div>
+        <div class="card frag" style="padding:24px 20px"><div style="font-size:1.5rem;margin-bottom:8px">🚀</div><div class="kicker" style="margin-bottom:8px">② 돌파 후 재확인</div>
+          <p class="dsub" style="font-size:1.06rem">돌파 즉시가 아닌,<br><span class="u-ink">종가 확인 후</span> 진입한다.</p></div>
+        <div class="card frag" style="padding:24px 20px"><div style="font-size:1.5rem;margin-bottom:8px">🧩</div><div class="kicker" style="margin-bottom:8px">③ 분할 매수</div>
+          <p class="dsub" style="font-size:1.06rem">한 번에 몰아사지 않는다.<br>평균 단가를 관리한다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S24(23). 청산 타이밍 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>청산 타이밍 — <mark class="ink">지키는 기술</mark></h2>
+      <p class="dsub" style="margin-bottom:20px">진입보다 어려운 것이 청산이다. <span class="u-ink">규칙이 감정을 이겨야</span> 한다.</p>
+      <div class="grid3">
+        <div class="card frag" style="padding:24px 20px"><div style="font-size:1.5rem;margin-bottom:8px">🛑</div><div class="kicker" style="margin-bottom:8px">손절 원칙</div>
+          <p class="dsub" style="font-size:1.06rem">진입 전에 <span class="u-red">손절선을 먼저</span> 정한다.<br>원칙 없는 보유는 손실을 키운다.</p></div>
+        <div class="card frag" style="padding:24px 20px"><div style="font-size:1.5rem;margin-bottom:8px">✂️</div><div class="kicker" style="margin-bottom:8px">부분 익절</div>
+          <p class="dsub" style="font-size:1.06rem">목표가 도달 시 일부만 정리해<br>리스크를 낮춘다.</p></div>
+        <div class="card frag" style="padding:24px 20px"><div style="font-size:1.5rem;margin-bottom:8px">📐</div><div class="kicker" style="margin-bottom:8px">트레일링 스탑</div>
+          <p class="dsub" style="font-size:1.06rem">주가 상승을 따라<br>손절선을 함께 끌어올린다.</p></div>
+      </div>
+      <div class="card card--key frag" style="margin-top:26px;padding:22px 26px">
+        <p class="dsub" style="font-size:1.1rem">💡 <b>매수 버튼보다 매도 버튼</b>이 계좌 수익률을 결정한다.<br>진입 전략은 하나여도, 청산 전략은 반드시 이 세 가지를 함께 써야 한다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S25(24). 감정매매 함정 + 정리 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2>감정매매 <mark class="ink">3대 함정</mark></h2>
+      <div class="grid3 frag" style="margin-bottom:26px">
+        <div class="card" style="padding:22px 18px;text-align:center"><div style="font-size:1.7rem;margin-bottom:8px">🏃‍♂️💨</div><div style="font-weight:700;font-size:1.02rem">추격매수<br><span style="font-size:.82rem;color:var(--muted);font-weight:600">Revenge FOMO</span></div></div>
+        <div class="card" style="padding:22px 18px;text-align:center"><div style="font-size:1.7rem;margin-bottom:8px">😱📉</div><div style="font-weight:700;font-size:1.02rem">공포매도</div></div>
+        <div class="card" style="padding:22px 18px;text-align:center"><div style="font-size:1.7rem;margin-bottom:8px">🎯↔️</div><div style="font-weight:700;font-size:1.02rem">룰 이탈<br><span style="font-size:.82rem;color:var(--muted);font-weight:600">Goal Post Shifting</span></div></div>
+      </div>
+      <ul class="points">
+        <li class="frag"><i>01</i><span><span class="u-red">추격매수(Revenge FOMO)</span> — 놓친 상승을 뒤늦게 쫓다 고점에 물린다.</span></li>
+        <li class="frag"><i>02</i><span><span class="u-red">공포매도</span> — 일시적 조정을 추세 전환으로 착각해 저점에 판다.</span></li>
+        <li class="frag"><i>03</i><span><span class="u-red">룰 이탈(Goal Post Shifting)</span> — 손절 기준을 그때그때 바꾼다.</span></li>
+        <li class="frag"><i>04</i><span>부분 익절 후 <b>24시간 내 추가 매수</b>는 감정매매의 대표 신호다.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ▣ S26(25). 핵심 요약 -->
+  <section class="slide">
+    <div class="slide-inner">
+      <h2 style="text-align:center">오늘의 <mark class="ink">핵심 요약</mark></h2>
+      <div style="display:grid;gap:12px;max-width:820px;margin:0 auto">
+        <div class="card card--key frag"><b class="num">1.</b> 변하지 않는 진리 5원칙 — 시간의 왜곡, 3가지 힘, 상대성, 끌어당김, 부의 생성.</div>
+        <div class="card card--key frag"><b class="num">2.</b> 한국 vs 미국 — 수익률이 아니라 <span class="u-hl">세후 실수령액</span>으로 비교하라.</div>
+        <div class="card card--key frag"><b class="num">3.</b> AI 핵심 섹터 지도 — 병목 위의 1등이 이익을 독식한다.</div>
+        <div class="card card--key frag"><b class="num">4.</b> 차트와 매매신호 — 신호는 확률, 확정이 아니다.</div>
+        <div class="card card--key frag"><b class="num">5.</b> 결정적 타이밍 — 손절선을 먼저 정하고, 감정매매 3대 함정을 피하라.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▣ S27(26). 감사 인사 + QR -->
+  <section class="slide">
+    <div class="slide-inner" style="text-align:center">
+      <div class="kicker" style="justify-content:center;display:flex;margin-top:2.4vh">THANK YOU</div>
+      <h1>강의를 잘 들어주셔서<br><mark class="ink">감사합니다.</mark></h1>
+      <p class="dsub" style="margin:20px auto 0;text-align:center">당신의 성공적인 <b>부의 추월</b>을 기원합니다.</p>
+      <div class="card frag" style="display:inline-flex;align-items:center;gap:28px;margin-top:34px;padding:22px 30px;text-align:left">
+        <div>
+          <div style="font-family:var(--disp);font-weight:900;font-size:1.3rem">김형석</div>
+          <div style="margin-top:4px;font-size:1.06rem;color:var(--sub)">PlanX-AI 자동화 · 플랜엑스솔루션(주) 대표</div>
+          <div style="margin-top:8px;font-family:var(--mono);font-weight:700;font-size:1.05rem;color:var(--acc)">📞 010-4369-2777</div>
+        </div>
+        <div style="text-align:center">
+          <div id="qrHolder" style="display:inline-block;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px;line-height:0"></div>
+          <div style="margin-top:6px;font-size:.84rem;font-weight:700;color:var(--acc)">📱 스캔하면 연락처 자동 저장</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="progress"><div id="bar"></div></div>
+<div class="pager"><span id="cur">1</span> / <span id="tot">0</span></div>
+<div class="hint">← → 이동 · F 전체화면 · P 펜 · 클릭 다음</div>
+
+<!-- 필기 캔버스 -->
+<canvas id="inkpad"></canvas>
+
+<!-- 발표 컨트롤 툴바 -->
+<div id="toolbar">
+  <button class="tbtn present" id="btnPresent" title="전체화면 발표 (F)">⛶ <span class="label-full">프리젠테이션</span></button>
+  <span class="sep"></span>
+  <button class="tbtn" id="btnPen" title="펜 (P)">✏️ <span class="label-full">펜</span></button>
+  <button class="tbtn" id="btnHl" title="형광펜 (4)">🖍 <span class="label-full">형광</span></button>
+  <button class="tbtn" id="btnEraser" title="지우개 (E)">⌫ <span class="label-full">지우개</span></button>
+  <span class="sep"></span>
+  <span class="dots" id="dots"></span>
+  <span class="sep"></span>
+  <button class="tbtn" id="btnUndo" title="되돌리기 (Ctrl+Z)">↶</button>
+  <button class="tbtn" id="btnClear" title="이 슬라이드 필기 지우기 (C)">🗑 <span class="label-full">전체</span></button>
+  <button class="tbtn" id="btnHide" title="툴바 숨기기 (H)">✕</button>
+</div>
+<div id="tbHandle" title="툴바 보이기 (H)">⌄</div>
+
+<script>
+/* ══════════════ SLIDE ENGINE (검증된 표준 — 수정 금지) ══════════════ */
+(function(){
+  const deck=document.getElementById('deck');
+  const slides=[...deck.querySelectorAll('.slide')];
+  const tot=slides.length; let si=0;
+  document.getElementById('tot').textContent=tot;
+  const frags=s=>[...s.querySelectorAll('.frag')];
+
+  function render(){
+    slides.forEach((s,i)=>s.classList.toggle('active',i===si));
+    document.getElementById('cur').textContent=si+1;
+    document.getElementById('bar').style.width=(tot>1?(si/(tot-1)*100):100)+'%';
+    deck.dispatchEvent(new CustomEvent('slidechange',{detail:{index:si}}));
+  }
+  function next(){
+    const f=frags(slides[si]).find(el=>!el.classList.contains('on'));
+    if(f){f.classList.add('on');return;}
+    if(si<tot-1){si++;render();}
+  }
+  function prev(){
+    const on=frags(slides[si]).filter(el=>el.classList.contains('on'));
+    if(on.length){on[on.length-1].classList.remove('on');return;}
+    if(si>0){si--;frags(slides[si]).forEach(el=>el.classList.add('on'));render();}
+  }
+  function goto(i){si=Math.max(0,Math.min(tot-1,i));render();}
+
+  const btnP=document.getElementById('btnPresent');
+  function toggleFS(){
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(()=>{});
+  }
+  document.addEventListener('fullscreenchange',()=>{
+    const live=!!document.fullscreenElement;
+    btnP.classList.toggle('live',live);
+    btnP.innerHTML=live?'⏹ <span class="label-full">발표 종료</span>':'⛶ <span class="label-full">프리젠테이션</span>';
+  });
+  btnP.addEventListener('click',toggleFS);
+
+  document.addEventListener('keydown',e=>{
+    if(e.target.matches('input,textarea,[contenteditable]'))return;
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();next();}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+    else if(e.key==='Home')goto(0);
+    else if(e.key==='End')goto(tot-1);
+    else if(e.key==='f'||e.key==='F')toggleFS();
+  });
+
+  /* 클릭 진행 — 펜 활성 시 차단 (window.INK.active 계약) */
+  deck.addEventListener('click',e=>{
+    if(window.INK&&window.INK.active)return;
+    if(e.target.closest('a,button'))return;
+    next();
+  });
+
+  render();
+  window.DECK={next,prev,goto,index:()=>si};
+})();
+
+/* ══════════════ INK ENGINE — 슬라이드별 필기 (검증된 표준 — 수정 금지) ══════════════ */
+(function(){
+  const cv=document.getElementById('inkpad'),ctx=cv.getContext('2d');
+  const deck=document.getElementById('deck');
+  const COLORS=[
+    {c:'#1A1612',name:'먹'},{c:'#E0301E',name:'레드'},
+    {c:'#2E6FD6',name:'블루'},{c:'#FFE100',name:'형광',hl:true}
+  ];
+  const store={};
+  let idx=0,tool=null,color=COLORS[0].c,cur=null;
+  window.INK={active:false};
+
+  function resize(){
+    cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio;
+    cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
+    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    redraw();
+  }
+  function drawStroke(s){
+    ctx.save();
+    ctx.lineJoin='round';
+    if(s.tool==='eraser'){ctx.globalCompositeOperation='destination-out';ctx.lineWidth=26;ctx.lineCap='round';}
+    else if(s.tool==='hl'){ctx.globalAlpha=.35;ctx.lineWidth=s.w||18;ctx.lineCap='butt';ctx.strokeStyle=s.color;}
+    else{ctx.lineWidth=s.w||3;ctx.lineCap='round';ctx.strokeStyle=s.color;}
+    ctx.beginPath();
+    s.pts.forEach((p,i)=>{const x=p[0]*innerWidth,y=p[1]*innerHeight;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.stroke(); ctx.restore();
+  }
+  function redraw(){ctx.clearRect(0,0,innerWidth,innerHeight);(store[idx]||[]).forEach(drawStroke);}
+
+  cv.addEventListener('pointerdown',e=>{
+    if(!tool)return;
+    cv.setPointerCapture(e.pointerId);
+    cur={tool,color,w:tool==='hl'?18:3,pts:[[e.clientX/innerWidth,e.clientY/innerHeight]]};
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!cur)return;
+    cur.pts.push([e.clientX/innerWidth,e.clientY/innerHeight]);
+    redraw(); drawStroke(cur);
+  });
+  cv.addEventListener('pointerup',()=>{
+    if(!cur)return;
+    if(cur.pts.length===1)cur.pts.push(cur.pts[0]);
+    (store[idx]=store[idx]||[]).push(cur); cur=null; redraw();
+  });
+
+  const bPen=document.getElementById('btnPen'),bHl=document.getElementById('btnHl'),
+        bEr=document.getElementById('btnEraser'),tb=document.getElementById('toolbar');
+  function setTool(t){
+    tool=(tool===t)?null:t;
+    window.INK.active=!!tool;
+    cv.style.pointerEvents=tool?'auto':'none';
+    cv.style.cursor=tool?'crosshair':'default';
+    bPen.classList.toggle('on',tool==='pen');
+    bHl.classList.toggle('on',tool==='hl');
+    bEr.classList.toggle('on',tool==='eraser');
+  }
+  bPen.onclick=()=>setTool('pen');
+  bHl.onclick=()=>setTool('hl');
+  bEr.onclick=()=>setTool('eraser');
+  document.getElementById('btnUndo').onclick=()=>{(store[idx]||[]).pop();redraw();};
+  document.getElementById('btnClear').onclick=()=>{store[idx]=[];redraw();};
+  document.getElementById('btnHide').onclick=()=>tb.classList.add('hidden');
+  document.getElementById('tbHandle').onclick=()=>tb.classList.remove('hidden');
+
+  const dots=document.getElementById('dots');
+  COLORS.forEach((o,i)=>{
+    const d=document.createElement('span');
+    d.className='dot'+(i===0?' on':''); d.style.background=o.c; d.title=o.name+' ('+(i+1)+')';
+    d.onclick=()=>{color=o.c;[...dots.children].forEach(x=>x.classList.remove('on'));d.classList.add('on');
+      if(o.hl)setToolIfOff('hl');else setToolIfOff('pen');};
+    dots.appendChild(d);
+  });
+  function setToolIfOff(t){if(tool!==t){tool=null;setTool(t);}}
+
+  document.addEventListener('keydown',e=>{
+    if(e.target.matches('input,textarea,[contenteditable]'))return;
+    if(e.ctrlKey&&(e.key==='z'||e.key==='Z')){e.preventDefault();(store[idx]||[]).pop();redraw();return;}
+    const k=e.key.toLowerCase();
+    if(k==='p')setTool('pen');
+    else if(k==='e')setTool('eraser');
+    else if(k==='c'){store[idx]=[];redraw();}
+    else if(k==='h')tb.classList.toggle('hidden');
+    else if(k==='escape'&&tool)setTool(tool);
+    else if(['1','2','3','4'].includes(e.key)){
+      const o=COLORS[+e.key-1];color=o.c;
+      [...dots.children].forEach((x,i)=>x.classList.toggle('on',i===+e.key-1));
+      setToolIfOff(o.hl?'hl':'pen');
+    }
+  });
+
+  deck.addEventListener('slidechange',e=>{idx=e.detail.index;redraw();});
+  addEventListener('resize',resize);
+  resize();
+})();
+
+/* ══════════════ 추가 — TOC/밸류체인 포스그래프 · 스코어카드 · QR (엔진과 독립) ══════════════ */
+(function(){
+  const NL=String.fromCharCode(10);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sphereDefs(svg,colors,prefix){
+    const defs=svg.append("defs");
+    Object.entries(colors).forEach(([k,hex])=>{
+      const c=d3.hsl(hex);
+      const g=defs.append("radialGradient").attr("id",prefix+k).attr("cx","34%").attr("cy","30%").attr("r","78%");
+      g.append("stop").attr("offset","0%").attr("stop-color", d3.hsl(c.h,Math.min(c.s+0.12,0.8),Math.min(c.l+0.24,0.92)).formatHex());
+      g.append("stop").attr("offset","55%").attr("stop-color",hex);
+      g.append("stop").attr("offset","100%").attr("stop-color", d3.hsl(c.h,Math.min(c.s+0.05,0.85),Math.max(c.l-0.2,0.2)).formatHex());
+    });
+  }
+
+  /* ---- TOC 별 그래프 (5장 정오각형 균형 배치, 클릭 시 goto) ---- */
+  let tocInit=false;
+  function initToc(){
+    if(tocInit)return; tocInit=true;
+    const box=document.getElementById('tocBox');
+    const svg=d3.select('#tocGraph');
+    const W=Math.max(box.clientWidth,600), H=Math.max(box.clientHeight,420);
+    svg.attr('viewBox',`0 0 ${W} ${H}`);
+    const COLORS={core:'#B88A2E',c1:'#E8943A',c2:'#7BA68C',c3:'#E87461',c4:'#9B8EC4',c5:'#5B9BD5'};
+    sphereDefs(svg,COLORS,'toc-');
+    const cx=W/2, cy=H/2-4, R=Math.min(W*0.30,H*0.36);
+    const SATS=[
+      {grp:'c1',label:'① 진리 5원칙',sub:'시간의 왜곡·3가지 힘',go:3},
+      {grp:'c2',label:'② 한국 vs 미국',sub:'수익률·세금 비교',go:8},
+      {grp:'c3',label:'③ AI 섹터 지도',sub:'밸류체인·1·2등',go:11},
+      {grp:'c4',label:'④ 차트·매매신호',sub:'캔들·거래량·돌파',go:22},
+      {grp:'c5',label:'⑤ 결정적 타이밍',sub:'진입·청산·감정함정',go:25},
+    ];
+    const nodes=[{id:'core',grp:'core',r:56,tier:'core',label:'2026 AI'+NL+'투자 특강',x:cx,y:cy,phase:0}];
+    SATS.forEach((s,i)=>{
+      const a=(-90+i*72)*Math.PI/180;
+      nodes.push(Object.assign({id:'c'+(i+1),r:42,tier:'sat',phase:i,x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)},s));
+    });
+    const links=[];
+    for(let i=1;i<=5;i++)links.push({s:nodes[0],t:nodes[i],spoke:true});
+    for(let i=1;i<=5;i++)links.push({s:nodes[i],t:nodes[i%5+1],flow:true});
+
+    const root=svg.append('g');
+    const lineSel=root.append('g').selectAll('line').data(links).join('line')
+      .attr('stroke',l=>l.flow?'rgba(184,138,46,.5)':'rgba(184,138,46,.28)')
+      .attr('stroke-width',l=>l.flow?3:2).attr('stroke-dasharray',l=>l.flow?null:'6 6');
+
+    let parts=[]; const pg=root.append('g');
+    if(!reduceMotion){links.filter(l=>l.flow).forEach(l=>{for(let i=0;i<2;i++)parts.push({l,t:Math.random(),sp:0.0035+Math.random()*0.002});});}
+    const pSel=pg.selectAll('circle').data(parts).join('circle').attr('r',4).attr('fill','#E8943A');
+
+    const nodeSel=root.append('g').selectAll('g').data(nodes).join('g')
+      .style('cursor',d=>d.go!==undefined?'pointer':'default')
+      .on('click',(e,d)=>{ e.stopPropagation(); if(d.go!==undefined) window.DECK.goto(d.go); });
+
+    nodeSel.append('circle').attr('r',d=>d.r).attr('fill',d=>`url(#toc-${d.grp})`)
+      .attr('stroke','rgba(255,255,255,.75)').attr('stroke-width',1.6)
+      .style('filter','drop-shadow(0 4px 10px rgba(26,22,18,.18))');
+    nodeSel.append('ellipse').attr('cx',d=>-d.r*0.28).attr('cy',d=>-d.r*0.38).attr('rx',d=>d.r*0.34).attr('ry',d=>d.r*0.2)
+      .attr('fill','rgba(255,255,255,.5)').attr('pointer-events','none');
+
+    nodeSel.filter(d=>d.tier==='core').append('text').attr('text-anchor','middle')
+      .attr('fill','#fff').attr('font-weight',900).attr('font-size','16px')
+      .each(function(d){
+        const lines=d.label.split(NL); const t=d3.select(this).attr('dy',-(lines.length-1)*9+5);
+        lines.forEach((ln,i)=>t.append('tspan').attr('x',0).attr('dy',i===0?0:19).text(ln));
+      });
+    const sat=nodeSel.filter(d=>d.tier!=='core');
+    sat.append('text').attr('text-anchor','middle').attr('fill','#1A1612').attr('font-weight',800).attr('font-size','14px')
+      .attr('dy',d=>d.r+22).attr('paint-order','stroke').attr('stroke','rgba(255,252,248,.9)').attr('stroke-width',4).text(d=>d.label);
+    sat.append('text').attr('text-anchor','middle').attr('fill','#1A1612').attr('font-size','11px').attr('font-weight',600)
+      .attr('dy',d=>d.r+40).attr('paint-order','stroke').attr('stroke','rgba(255,252,248,.9)').attr('stroke-width',4).text(d=>d.sub);
+
+    function oy(n,t){return (reduceMotion||n.tier==='core')?0:Math.sin(t/900+n.phase*1.35)*4;}
+    function layout(t){
+      nodeSel.attr('transform',d=>`translate(${d.x},${d.y+oy(d,t)})`);
+      lineSel.attr('x1',l=>l.s.x).attr('y1',l=>l.s.y+oy(l.s,t)).attr('x2',l=>l.t.x).attr('y2',l=>l.t.y+oy(l.t,t));
+      if(parts.length){
+        parts.forEach(p=>{p.t+=p.sp; if(p.t>1)p.t=0;});
+        pSel.attr('cx',p=>p.l.s.x+(p.l.t.x-p.l.s.x)*p.t)
+            .attr('cy',p=>(p.l.s.y+oy(p.l.s,t))+((p.l.t.y+oy(p.l.t,t))-(p.l.s.y+oy(p.l.s,t)))*p.t)
+            .attr('opacity',p=>0.15+0.8*Math.sin(Math.PI*p.t));
+      }
+    }
+    layout(0);
+    if(!reduceMotion) d3.timer(layout);
+  }
+
+  /* ---- 밸류체인 포스그래프 (라이브, 클릭 시 회사 설명) ---- */
+  const VCOLORS={core:'#B88A2E',semi:'#E8943A',grid:'#E87461',power:'#5B9BD5',phys:'#9B8EC4',sobu:'#7BA68C'};
+  const VNAMES={semi:'반도체·HBM',grid:'전력망·전력기기',power:'전력공급·발전',phys:'피지컬 AI',sobu:'소부장'};
+  const VNODES=[
+    {id:'core',label:'AI 데이터센터'+NL+'CAPEX',tier:'core',grp:'core',r:34,bn:true,easy:'모든 돈의 출발점 — 빅테크의 AI 공장 투자.',tech:['GPU·전력·냉각·네트워크의 집합체.']},
+    {id:'nvda',label:'엔비디아',tier:'co',grp:'semi',r:20,rank:'G1',easy:"AI 시대의 삽과 곡괭이를 독점 판매.",tech:['AI GPU(블랙웰→루빈).','CUDA 생태계 — 진짜 해자.']},
+    {id:'hynix',label:'SK하이닉스',tier:'co',grp:'semi',r:22,rank:1,bn:true,easy:'AI 두뇌 옆 초고속 메모리(HBM) 세계 1위.',tech:['HBM3E·HBM4 — 매출 중심축.','2026.1Q 영업이익률 약 72%.']},
+    {id:'samsung',label:'삼성전자',tier:'co',grp:'semi',r:20,rank:2,easy:'메모리+파운드리+패키징 일괄 공급 유일 기업.',tech:['HBM4 업계 최초 양산 출하.','AMD 차세대 가속기 주공급.']},
+    {id:'hanmi',label:'한미반도체',tier:'co',grp:'sobu',r:19,rank:1,bn:true,easy:"HBM 16층 접착 장비 — 적층 공정의 목줄.",tech:['TC본더 — HBM 수율의 결정 변수.']},
+    {id:'leeno',label:'리노공업',tier:'co',grp:'sobu',r:19,rank:1,bn:true,easy:'반도체 검사용 바늘·소켓 — 사실상 독점.',tech:['테스트 소켓 — 영업이익률 40%대.']},
+    {id:'hdhe',label:'HD현대일렉트릭',tier:'co',grp:'grid',r:22,rank:1,bn:true,easy:'AI 공장 전기 공급 변압기 — 3~5년치 예약 밀림.',tech:['초고압 전력변압기.','북미 빅테크 DC 1.1조원 장기계약.']},
+    {id:'hyosung',label:'효성중공업',tier:'co',grp:'grid',r:20,rank:2,easy:'초고압 변압기·GIS 강자.',tech:['중공업 부문 이익률 17.1%.']},
+    {id:'doosan',label:'두산에너빌리티',tier:'co',grp:'power',r:22,rank:1,bn:true,easy:'전기 부족 시대 — 발전소 심장을 만드는 유일 기업.',tech:['원전 주기기·SMR·가스터빈.']},
+    {id:'rainbow',label:'레인보우로보틱스',tier:'co',grp:'phys',r:20,rank:1,easy:'삼성 자회사 편입 국내 휴머노이드 1위.',tech:['휴머노이드 RB-Y1.']},
+    {id:'robotis',label:'로보티즈',tier:'co',grp:'phys',r:19,rank:1,bn:true,easy:"로봇 관절 부품 — 누가 이기든 관절은 팔린다.",tech:['액추에이터·감속기 — 2025년 +1,000%.']},
+    {id:'broadcom',label:'브로드컴',tier:'co',grp:'semi',r:21,bn:true,easy:'GPU 경쟁 대신 빅테크의 맞춤형 ASIC 설계를 대행하는 회사.',tech:['커스텀 AI ASIC 설계 대행 — 구글·메타 등 전용칩 설계.','네트워킹 칩 — AI 데이터센터 상호연결 핵심 부품.'],num:['AI 매출 24~25 회계연도 약 +74% 성장.','2026년 AI 매출 전년대비 2배 성장 전망.']},
+    {id:'marvell',label:'마벨',tier:'co',grp:'semi',r:18,easy:'브로드컴과 함께 커스텀 반도체 설계를 대행하는 또 다른 강자.',tech:['커스텀 실리콘 설계 — 데이터센터 맞춤형 칩.','고속 연결 반도체(PHY·리타이머).'],num:['하이퍼스케일러 자체 칩 설계 대행 확대의 수혜.']},
+  ];
+  const VLINKS=[
+    {source:'core',target:'nvda',w:2.4,flow:true},{source:'core',target:'hdhe',w:2.4,flow:true},
+    {source:'core',target:'doosan',w:2.2,flow:true},{source:'core',target:'rainbow',w:1.8},
+    {source:'nvda',target:'hynix',w:2.2,flow:true},{source:'nvda',target:'samsung',w:1.6},
+    {source:'hynix',target:'hanmi',w:1.6,cross:true},{source:'hynix',target:'leeno',w:1.4,cross:true},
+    {source:'hdhe',target:'hyosung',w:1.6,cross:true},{source:'rainbow',target:'robotis',w:1.5,cross:true},
+    {source:'core',target:'broadcom',w:2.0,flow:true},{source:'broadcom',target:'marvell',w:1.3,cross:true},
+    {source:'broadcom',target:'hanmi',w:1.2,cross:true},{source:'broadcom',target:'leeno',w:1.2,cross:true},
+  ];
+  let vcInit=false;
+  function initVC(){
+    if(vcInit)return; vcInit=true;
+    const box=document.querySelector('#vcGraph').parentElement;
+    const svg=d3.select('#vcGraph');
+    const W=Math.max(box.clientWidth,560), H=Math.max(box.clientHeight,380);
+    svg.attr('viewBox',`0 0 ${W} ${H}`);
+    sphereDefs(svg,VCOLORS,'vc-');
+    const root=svg.append('g');
+    svg.call(d3.zoom().scaleExtent([0.5,2.2]).on('zoom',e=>root.attr('transform',e.transform)));
+    const sim=d3.forceSimulation(VNODES)
+      .force('link',d3.forceLink(VLINKS).id(d=>d.id).distance(l=>l.cross?110:90).strength(0.7))
+      .force('charge',d3.forceManyBody().strength(d=>d.tier==='core'?-620:-260))
+      .force('center',d3.forceCenter(W/2,H/2)).force('collide',d3.forceCollide(d=>d.r+12));
+    const lineSel=root.append('g').selectAll('line').data(VLINKS).join('line')
+      .attr('stroke',l=>l.cross?'rgba(91,155,213,.4)':'rgba(184,138,46,.35)')
+      .attr('stroke-width',l=>l.w).attr('stroke-dasharray',l=>l.cross?'5 5':null);
+    const nodeSel=root.append('g').selectAll('g').data(VNODES).join('g').style('cursor','pointer')
+      .call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.25).restart();d.fx=d.x;d.fy=d.y;})
+        .on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y;}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);if(d.tier!=='core'){d.fx=null;d.fy=null;}}));
+    nodeSel.filter(d=>d.bn).append('circle').attr('r',d=>d.r+7).attr('fill','none')
+      .attr('stroke','#E0301E').attr('stroke-width',2).attr('stroke-dasharray','5 5');
+    nodeSel.append('circle').attr('r',d=>d.r).attr('fill',d=>`url(#vc-${d.grp})`)
+      .attr('stroke','rgba(255,255,255,.75)').attr('stroke-width',1.3);
+    nodeSel.filter(d=>d.rank===1).append('text').attr('text-anchor','middle').attr('dy',d=>-d.r-10).text('👑').attr('font-size','12px');
+    nodeSel.append('text').attr('text-anchor','middle').attr('font-size',d=>d.tier==='core'?'11px':'10px')
+      .attr('font-weight',700).attr('fill',d=>d.tier==='core'?'#fff':'#1A1612')
+      .attr('paint-order','stroke').attr('stroke',d=>d.tier==='core'?'none':'rgba(255,252,248,.9)').attr('stroke-width',3)
+      .each(function(d){
+        const lines=d.label.split(NL); const t=d3.select(this);
+        t.attr('dy',d.tier==='core'?-(lines.length-1)*6:d.r+13);
+        lines.forEach((ln,i)=>t.append('tspan').attr('x',0).attr('dy',i===0?0:12).text(ln));
+      });
+    sim.on('tick',()=>{
+      lineSel.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+      nodeSel.attr('transform',d=>`translate(${d.x},${d.y})`);
+    });
+    nodeSel.on('click',(e,d)=>{e.stopPropagation();showVCPanel(d);});
+    document.getElementById('vcLegend').innerHTML =
+      `<div class="li"><span class="sw" style="background:${VCOLORS.core}"></span>CAPEX</div>`+
+      Object.entries(VNAMES).map(([k,v])=>`<div class="li"><span class="sw" style="background:${VCOLORS[k]}"></span>${v}</div>`).join('');
+    setTimeout(()=>showVCPanel(VNODES.find(n=>n.id==='hynix')),500);
+  }
+  function showVCPanel(d){
+    const p=document.getElementById('vcPanel');
+    const rb=d.rank===1?'👑 섹터 1등':d.rank===2?'섹터 2등':d.rank==='G1'?'🌎 글로벌 1등':'';
+    const tech=(d.tech||[]).map(t=>`<div style="margin-top:4px">💰 ${t}</div>`).join('');
+    p.innerHTML = `<div style="font-family:var(--disp);font-weight:900;font-size:1.05rem">${d.label.split(NL).join(' ')}</div>
+      <div style="font-size:.84rem;color:var(--acc);font-weight:700;margin-top:2px">${rb}</div>
+      <div class="dsub" style="font-size:.84rem;margin-top:8px">"${d.easy}"</div>
+      <div style="margin-top:8px;font-size:.8rem;color:var(--sub)">${tech}</div>`;
+  }
+
+  /* ---- 패권 7통제 → AI 수렴·확산 방사형 다이어그램 ---- */
+  const HEG_SATS=[
+    {id:'money', label:'돈의 통제', sub:'기축통화·결제망', color:'#D4A853'},
+    {id:'tech', label:'기술의 통제', sub:'반도체·AI·특허', color:'#E8943A'},
+    {id:'energy', label:'에너지의 통제', sub:'전력이 새 석유다', color:'#E87461'},
+    {id:'defense', label:'국방의 통제', sub:'군사력·방위산업', color:'#C9584A'},
+    {id:'trade', label:'길의 통제', sub:'해상항로·물류망', color:'#5B9BD5'},
+    {id:'info', label:'정보의 통제', sub:'데이터·플랫폼·위성', color:'#9B8EC4'},
+    {id:'talent', label:'인재의 통제', sub:'최고대학·이민생태계', color:'#7BA68C'},
+  ];
+  let hegInit=false;
+  function initHeg(){
+    if(hegInit)return; hegInit=true;
+    const box=document.getElementById('hegBox');
+    const svg=d3.select('#hegGraph');
+    const W=Math.max(box.clientWidth,640), H=Math.max(box.clientHeight,420);
+    svg.attr('viewBox',`0 0 ${W} ${H}`);
+    const CMAP={core:'#B88A2E'}; HEG_SATS.forEach(s=>CMAP[s.id]=s.color);
+    sphereDefs(svg,CMAP,'heg-');
+    const hdefs=svg.select('defs');
+    const hglow=hdefs.append('filter').attr('id','heg-glow').attr('x','-60%').attr('y','-60%').attr('width','220%').attr('height','220%');
+    hglow.append('feGaussianBlur').attr('stdDeviation','6').attr('result','b');
+    const hgm=hglow.append('feMerge');
+    hgm.append('feMergeNode').attr('in','b'); hgm.append('feMergeNode').attr('in','SourceGraphic');
+
+    const cx=W/2, cy=H/2, R=Math.min(W*0.33,H*0.38), rCore=54, rSat=30;
+    const nodes=HEG_SATS.map((s,i)=>{
+      const a=(-90+i*(360/7))*Math.PI/180;
+      return Object.assign({},s,{x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)});
+    });
+    const core={x:cx,y:cy,r:rCore};
+
+    const root=svg.append('g');
+    const OFFSET=16;
+    function bezierD(x1,y1,x2,y2,sign){
+      const mx=(x1+x2)/2, my=(y1+y2)/2;
+      const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy)||1;
+      const px=-dy/len, py=dx/len;
+      const cx2=mx+px*OFFSET*sign, cy2=my+py*OFFSET*sign;
+      return `M${x1},${y1} Q${cx2},${cy2} ${x2},${y2}`;
+    }
+
+    const linkG=root.append('g');
+    const paths=nodes.map(n=>{
+      const inD  = bezierD(n.x,n.y, core.x,core.y, 1);
+      const outD = bezierD(core.x,core.y, n.x,n.y, 1);
+      const pIn  = linkG.append('path').attr('d',inD).attr('fill','none')
+        .attr('stroke',n.color).attr('stroke-width',1.4).attr('opacity',.3);
+      const pOut = linkG.append('path').attr('d',outD).attr('fill','none')
+        .attr('stroke','var(--acc)').attr('stroke-width',1.4).attr('opacity',.22)
+        .attr('stroke-dasharray','4 4');
+      return {n, inEl:pIn, outEl:pOut, inLen:pIn.node().getTotalLength(), outLen:pOut.node().getTotalLength()};
+    });
+
+    const particleG=root.append('g');
+    let parts=[];
+    if(!reduceMotion){
+      paths.forEach(p=>{
+        for(let i=0;i<2;i++) parts.push({path:p.inEl.node(), len:p.inLen, color:p.n.color, t:Math.random(), sp:0.0026+Math.random()*0.0014, r:3});
+        parts.push({path:p.outEl.node(), len:p.outLen, color:'#B88A2E', t:Math.random(), sp:0.0032+Math.random()*0.0014, r:2.6});
+      });
+    }
+    const pSel=particleG.selectAll('circle').data(parts).join('circle').attr('r',d=>d.r).attr('fill',d=>d.color);
+    if(!reduceMotion){
+      d3.timer(()=>{
+        parts.forEach(p=>{ p.t+=p.sp; if(p.t>1)p.t=0; });
+        pSel.attr('cx',p=>p.path.getPointAtLength(p.t*p.len).x)
+            .attr('cy',p=>p.path.getPointAtLength(p.t*p.len).y)
+            .attr('opacity',p=>0.2+0.8*Math.sin(Math.PI*p.t));
+      });
+    }
+
+    const nodeSel=root.append('g').selectAll('g').data(nodes).join('g');
+    nodeSel.append('circle').attr('cx',d=>d.x).attr('cy',d=>d.y).attr('r',rSat)
+      .attr('fill',d=>`url(#heg-${d.id})`).attr('stroke','rgba(255,255,255,.75)').attr('stroke-width',1.3);
+    nodeSel.append('ellipse').attr('cx',d=>d.x-rSat*0.28).attr('cy',d=>d.y-rSat*0.38)
+      .attr('rx',rSat*0.32).attr('ry',rSat*0.18).attr('fill','rgba(255,255,255,.5)').attr('pointer-events','none');
+    nodeSel.append('text').attr('x',d=>d.x).attr('y',d=>d.y+rSat+20).attr('text-anchor','middle')
+      .attr('font-weight',800).attr('font-size','13px').attr('fill','#1A1612')
+      .attr('paint-order','stroke').attr('stroke','rgba(255,252,248,.9)').attr('stroke-width',4)
+      .text(d=>d.label);
+    nodeSel.append('text').attr('x',d=>d.x).attr('y',d=>d.y+rSat+37).attr('text-anchor','middle')
+      .attr('font-size','11px').attr('font-weight',600).attr('fill','#4E443A')
+      .attr('paint-order','stroke').attr('stroke','rgba(255,252,248,.9)').attr('stroke-width',4)
+      .text(d=>d.sub);
+
+    const coreG=root.append('g');
+    coreG.append('circle').attr('cx',core.x).attr('cy',core.y).attr('r',rCore)
+      .attr('fill','url(#heg-core)').attr('stroke','rgba(255,255,255,.8)').attr('stroke-width',1.6)
+      .style('filter','url(#heg-glow)')
+      .append('animate').attr('attributeName','r').attr('values',`${rCore};${rCore*1.06};${rCore}`)
+      .attr('dur','2.4s').attr('repeatCount','indefinite');
+    coreG.append('ellipse').attr('cx',core.x-rCore*0.28).attr('cy',core.y-rCore*0.36)
+      .attr('rx',rCore*0.32).attr('ry',rCore*0.2).attr('fill','rgba(255,255,255,.5)').attr('pointer-events','none');
+    coreG.append('text').attr('x',core.x).attr('y',core.y+7).attr('text-anchor','middle')
+      .attr('font-weight',900).attr('font-size','22px').attr('fill','#fff').text('AI');
+
+    document.getElementById('hegLegend').innerHTML =
+      `<div class="li"><span class="sw" style="background:#D4A853"></span>7가지 통제 → AI로 수렴</div>
+       <div class="li"><span class="sw" style="background:#B88A2E;border:2px dashed #fff"></span>AI → 다시 경쟁력을 결정</div>`;
+  }
+
+  /* ---- 스코어카드 ---- */
+  const SC=[
+    {n:'반도체·HBM',w:'SK하이닉스 · 삼성전자',s:{병목:85,이익:95,지속성:70,확장성:75}},
+    {n:'전력망·기기',w:'HD현대일렉트릭 · 효성중공업',s:{병목:95,이익:80,지속성:95,확장성:85}},
+    {n:'전력공급',w:'두산에너빌리티 · 한전기술',s:{병목:90,이익:60,지속성:90,확장성:80}},
+    {n:'소부장',w:'한미반도체 · 리노공업',s:{병목:80,이익:85,지속성:65,확장성:70}},
+    {n:'피지컬 AI',w:'레인보우로보틱스 · 로보티즈',s:{병목:40,이익:30,지속성:60,확장성:100}},
+  ];
+  const scEl=document.getElementById('scoreCards');
+  if(scEl){
+    scEl.innerHTML=SC.map(c=>`<div class="card" style="padding:14px 12px">
+      <div style="font-weight:800;font-size:1.02rem">${c.n}</div>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:8px">${c.w}</div>
+      ${Object.entries(c.s).map(([k,v])=>`<div style="display:grid;grid-template-columns:44px 1fr 24px;gap:5px;align-items:center;font-size:.78rem;margin-bottom:5px">
+        <span style="color:var(--muted)">${k}</span>
+        <div style="height:6px;border-radius:6px;background:var(--line)"><div style="height:100%;border-radius:6px;width:${v}%;background:var(--acc)"></div></div>
+        <span class="num" style="text-align:right">${v}</span></div>`).join('')}
+      </div>`).join('');
+  }
+
+  /* ---- QR (vCard — 실제 스캔 시 연락처 자동 저장, 사전 생성된 SVG 삽입) ---- */
+  const qrHolder=document.getElementById('qrHolder');
+  if(qrHolder){
+    qrHolder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 57 57" width="176" height="176" shape-rendering="crispEdges" role="img" aria-label="연락처 QR"><rect width="57" height="57" fill="#FFFFFF"/><path fill="#1A1612" d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM23 2h1v1h-1zM25 2h1v1h-1zM27 2h1v1h-1zM28 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM37 2h1v1h-1zM39 2h1v1h-1zM43 2h1v1h-1zM44 2h1v1h-1zM48 2h1v1h-1zM49 2h1v1h-1zM50 2h1v1h-1zM51 2h1v1h-1zM52 2h1v1h-1zM53 2h1v1h-1zM54 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM31 3h1v1h-1zM33 3h1v1h-1zM35 3h1v1h-1zM37 3h1v1h-1zM39 3h1v1h-1zM41 3h1v1h-1zM44 3h1v1h-1zM45 3h1v1h-1zM48 3h1v1h-1zM54 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM39 4h1v1h-1zM41 4h1v1h-1zM45 4h1v1h-1zM48 4h1v1h-1zM50 4h1v1h-1zM51 4h1v1h-1zM52 4h1v1h-1zM54 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM25 5h1v1h-1zM29 5h1v1h-1zM30 5h1v1h-1zM31 5h1v1h-1zM32 5h1v1h-1zM37 5h1v1h-1zM40 5h1v1h-1zM41 5h1v1h-1zM43 5h1v1h-1zM44 5h1v1h-1zM46 5h1v1h-1zM48 5h1v1h-1zM50 5h1v1h-1zM51 5h1v1h-1zM52 5h1v1h-1zM54 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM21 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM35 6h1v1h-1zM39 6h1v1h-1zM44 6h1v1h-1zM48 6h1v1h-1zM50 6h1v1h-1zM51 6h1v1h-1zM52 6h1v1h-1zM54 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM22 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM30 7h1v1h-1zM35 7h1v1h-1zM37 7h1v1h-1zM42 7h1v1h-1zM44 7h1v1h-1zM48 7h1v1h-1zM54 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM38 8h1v1h-1zM40 8h1v1h-1zM42 8h1v1h-1zM44 8h1v1h-1zM46 8h1v1h-1zM48 8h1v1h-1zM49 8h1v1h-1zM50 8h1v1h-1zM51 8h1v1h-1zM52 8h1v1h-1zM53 8h1v1h-1zM54 8h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM17 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM30 9h1v1h-1zM32 9h1v1h-1zM33 9h1v1h-1zM35 9h1v1h-1zM36 9h1v1h-1zM37 9h1v1h-1zM38 9h1v1h-1zM39 9h1v1h-1zM40 9h1v1h-1zM41 9h1v1h-1zM44 9h1v1h-1zM45 9h1v1h-1zM46 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM36 10h1v1h-1zM37 10h1v1h-1zM38 10h1v1h-1zM39 10h1v1h-1zM43 10h1v1h-1zM44 10h1v1h-1zM48 10h1v1h-1zM49 10h1v1h-1zM50 10h1v1h-1zM51 10h1v1h-1zM52 10h1v1h-1zM2 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM31 11h1v1h-1zM32 11h1v1h-1zM33 11h1v1h-1zM35 11h1v1h-1zM36 11h1v1h-1zM37 11h1v1h-1zM40 11h1v1h-1zM41 11h1v1h-1zM43 11h1v1h-1zM44 11h1v1h-1zM46 11h1v1h-1zM47 11h1v1h-1zM51 11h1v1h-1zM53 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM39 12h1v1h-1zM42 12h1v1h-1zM43 12h1v1h-1zM44 12h1v1h-1zM48 12h1v1h-1zM49 12h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM39 13h1v1h-1zM41 13h1v1h-1zM42 13h1v1h-1zM43 13h1v1h-1zM45 13h1v1h-1zM46 13h1v1h-1zM47 13h1v1h-1zM48 13h1v1h-1zM50 13h1v1h-1zM52 13h1v1h-1zM53 13h1v1h-1zM54 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM8 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM30 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM37 14h1v1h-1zM39 14h1v1h-1zM42 14h1v1h-1zM48 14h1v1h-1zM50 14h1v1h-1zM51 14h1v1h-1zM53 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM31 15h1v1h-1zM33 15h1v1h-1zM38 15h1v1h-1zM41 15h1v1h-1zM44 15h1v1h-1zM47 15h1v1h-1zM49 15h1v1h-1zM54 15h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM34 16h1v1h-1zM37 16h1v1h-1zM39 16h1v1h-1zM40 16h1v1h-1zM41 16h1v1h-1zM43 16h1v1h-1zM45 16h1v1h-1zM47 16h1v1h-1zM49 16h1v1h-1zM50 16h1v1h-1zM53 16h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM31 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM37 17h1v1h-1zM38 17h1v1h-1zM40 17h1v1h-1zM45 17h1v1h-1zM46 17h1v1h-1zM48 17h1v1h-1zM51 17h1v1h-1zM52 17h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM34 18h1v1h-1zM40 18h1v1h-1zM50 18h1v1h-1zM52 18h1v1h-1zM54 18h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM32 19h1v1h-1zM33 19h1v1h-1zM34 19h1v1h-1zM35 19h1v1h-1zM38 19h1v1h-1zM39 19h1v1h-1zM41 19h1v1h-1zM42 19h1v1h-1zM43 19h1v1h-1zM44 19h1v1h-1zM45 19h1v1h-1zM47 19h1v1h-1zM48 19h1v1h-1zM50 19h1v1h-1zM52 19h1v1h-1zM53 19h1v1h-1zM54 19h1v1h-1zM4 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM23 20h1v1h-1zM28 20h1v1h-1zM30 20h1v1h-1zM32 20h1v1h-1zM33 20h1v1h-1zM37 20h1v1h-1zM38 20h1v1h-1zM39 20h1v1h-1zM41 20h1v1h-1zM42 20h1v1h-1zM43 20h1v1h-1zM44 20h1v1h-1zM46 20h1v1h-1zM49 20h1v1h-1zM53 20h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM25 21h1v1h-1zM28 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM36 21h1v1h-1zM38 21h1v1h-1zM41 21h1v1h-1zM44 21h1v1h-1zM45 21h1v1h-1zM47 21h1v1h-1zM48 21h1v1h-1zM51 21h1v1h-1zM52 21h1v1h-1zM53 21h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM23 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM33 22h1v1h-1zM35 22h1v1h-1zM36 22h1v1h-1zM37 22h1v1h-1zM38 22h1v1h-1zM40 22h1v1h-1zM44 22h1v1h-1zM49 22h1v1h-1zM52 22h1v1h-1zM53 22h1v1h-1zM54 22h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM34 23h1v1h-1zM35 23h1v1h-1zM37 23h1v1h-1zM38 23h1v1h-1zM39 23h1v1h-1zM42 23h1v1h-1zM43 23h1v1h-1zM45 23h1v1h-1zM47 23h1v1h-1zM49 23h1v1h-1zM50 23h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM32 24h1v1h-1zM36 24h1v1h-1zM41 24h1v1h-1zM45 24h1v1h-1zM46 24h1v1h-1zM47 24h1v1h-1zM48 24h1v1h-1zM52 24h1v1h-1zM53 24h1v1h-1zM54 24h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM26 25h1v1h-1zM31 25h1v1h-1zM33 25h1v1h-1zM34 25h1v1h-1zM36 25h1v1h-1zM37 25h1v1h-1zM38 25h1v1h-1zM39 25h1v1h-1zM41 25h1v1h-1zM43 25h1v1h-1zM44 25h1v1h-1zM48 25h1v1h-1zM49 25h1v1h-1zM53 25h1v1h-1zM54 25h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM38 26h1v1h-1zM39 26h1v1h-1zM41 26h1v1h-1zM44 26h1v1h-1zM46 26h1v1h-1zM47 26h1v1h-1zM48 26h1v1h-1zM49 26h1v1h-1zM50 26h1v1h-1zM51 26h1v1h-1zM52 26h1v1h-1zM54 26h1v1h-1zM2 27h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM22 27h1v1h-1zM26 27h1v1h-1zM30 27h1v1h-1zM34 27h1v1h-1zM35 27h1v1h-1zM37 27h1v1h-1zM38 27h1v1h-1zM39 27h1v1h-1zM41 27h1v1h-1zM44 27h1v1h-1zM46 27h1v1h-1zM50 27h1v1h-1zM51 27h1v1h-1zM53 27h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM34 28h1v1h-1zM35 28h1v1h-1zM38 28h1v1h-1zM39 28h1v1h-1zM42 28h1v1h-1zM43 28h1v1h-1zM45 28h1v1h-1zM46 28h1v1h-1zM48 28h1v1h-1zM50 28h1v1h-1zM51 28h1v1h-1zM53 28h1v1h-1zM54 28h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM10 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM17 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM26 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM36 29h1v1h-1zM37 29h1v1h-1zM40 29h1v1h-1zM41 29h1v1h-1zM44 29h1v1h-1zM46 29h1v1h-1zM50 29h1v1h-1zM51 29h1v1h-1zM53 29h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM17 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM24 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM34 30h1v1h-1zM35 30h1v1h-1zM36 30h1v1h-1zM38 30h1v1h-1zM45 30h1v1h-1zM46 30h1v1h-1zM47 30h1v1h-1zM48 30h1v1h-1zM49 30h1v1h-1zM50 30h1v1h-1zM54 30h1v1h-1zM2 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM14 31h1v1h-1zM21 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM35 31h1v1h-1zM36 31h1v1h-1zM38 31h1v1h-1zM40 31h1v1h-1zM41 31h1v1h-1zM43 31h1v1h-1zM44 31h1v1h-1zM46 31h1v1h-1zM50 31h1v1h-1zM51 31h1v1h-1zM52 31h1v1h-1zM53 31h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM30 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM34 32h1v1h-1zM37 32h1v1h-1zM39 32h1v1h-1zM44 32h1v1h-1zM47 32h1v1h-1zM49 32h1v1h-1zM51 32h1v1h-1zM2 33h1v1h-1zM4 33h1v1h-1zM5 33h1v1h-1zM7 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM19 33h1v1h-1zM20 33h1v1h-1zM23 33h1v1h-1zM26 33h1v1h-1zM27 33h1v1h-1zM29 33h1v1h-1zM32 33h1v1h-1zM33 33h1v1h-1zM34 33h1v1h-1zM35 33h1v1h-1zM36 33h1v1h-1zM38 33h1v1h-1zM40 33h1v1h-1zM41 33h1v1h-1zM47 33h1v1h-1zM53 33h1v1h-1zM2 34h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM6 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM12 34h1v1h-1zM13 34h1v1h-1zM16 34h1v1h-1zM19 34h1v1h-1zM20 34h1v1h-1zM21 34h1v1h-1zM22 34h1v1h-1zM23 34h1v1h-1zM24 34h1v1h-1zM26 34h1v1h-1zM29 34h1v1h-1zM31 34h1v1h-1zM32 34h1v1h-1zM40 34h1v1h-1zM41 34h1v1h-1zM42 34h1v1h-1zM45 34h1v1h-1zM46 34h1v1h-1zM47 34h1v1h-1zM48 34h1v1h-1zM50 34h1v1h-1zM51 34h1v1h-1zM52 34h1v1h-1zM53 34h1v1h-1zM5 35h1v1h-1zM7 35h1v1h-1zM9 35h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM15 35h1v1h-1zM16 35h1v1h-1zM18 35h1v1h-1zM21 35h1v1h-1zM22 35h1v1h-1zM23 35h1v1h-1zM25 35h1v1h-1zM26 35h1v1h-1zM27 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM33 35h1v1h-1zM38 35h1v1h-1zM39 35h1v1h-1zM40 35h1v1h-1zM43 35h1v1h-1zM45 35h1v1h-1zM47 35h1v1h-1zM48 35h1v1h-1zM49 35h1v1h-1zM50 35h1v1h-1zM52 35h1v1h-1zM53 35h1v1h-1zM54 35h1v1h-1zM2 36h1v1h-1zM4 36h1v1h-1zM5 36h1v1h-1zM8 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM11 36h1v1h-1zM12 36h1v1h-1zM13 36h1v1h-1zM14 36h1v1h-1zM16 36h1v1h-1zM18 36h1v1h-1zM19 36h1v1h-1zM21 36h1v1h-1zM22 36h1v1h-1zM23 36h1v1h-1zM25 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM30 36h1v1h-1zM31 36h1v1h-1zM32 36h1v1h-1zM33 36h1v1h-1zM37 36h1v1h-1zM38 36h1v1h-1zM40 36h1v1h-1zM41 36h1v1h-1zM42 36h1v1h-1zM45 36h1v1h-1zM49 36h1v1h-1zM50 36h1v1h-1zM51 36h1v1h-1zM52 36h1v1h-1zM53 36h1v1h-1zM2 37h1v1h-1zM3 37h1v1h-1zM5 37h1v1h-1zM6 37h1v1h-1zM9 37h1v1h-1zM11 37h1v1h-1zM15 37h1v1h-1zM19 37h1v1h-1zM21 37h1v1h-1zM22 37h1v1h-1zM24 37h1v1h-1zM25 37h1v1h-1zM26 37h1v1h-1zM27 37h1v1h-1zM30 37h1v1h-1zM33 37h1v1h-1zM36 37h1v1h-1zM38 37h1v1h-1zM39 37h1v1h-1zM41 37h1v1h-1zM43 37h1v1h-1zM44 37h1v1h-1zM52 37h1v1h-1zM2 38h1v1h-1zM4 38h1v1h-1zM5 38h1v1h-1zM8 38h1v1h-1zM9 38h1v1h-1zM14 38h1v1h-1zM15 38h1v1h-1zM16 38h1v1h-1zM20 38h1v1h-1zM23 38h1v1h-1zM25 38h1v1h-1zM26 38h1v1h-1zM28 38h1v1h-1zM29 38h1v1h-1zM34 38h1v1h-1zM35 38h1v1h-1zM36 38h1v1h-1zM41 38h1v1h-1zM44 38h1v1h-1zM48 38h1v1h-1zM49 38h1v1h-1zM53 38h1v1h-1zM54 38h1v1h-1zM3 39h1v1h-1zM4 39h1v1h-1zM6 39h1v1h-1zM10 39h1v1h-1zM13 39h1v1h-1zM14 39h1v1h-1zM15 39h1v1h-1zM16 39h1v1h-1zM17 39h1v1h-1zM21 39h1v1h-1zM22 39h1v1h-1zM24 39h1v1h-1zM31 39h1v1h-1zM32 39h1v1h-1zM36 39h1v1h-1zM38 39h1v1h-1zM39 39h1v1h-1zM43 39h1v1h-1zM44 39h1v1h-1zM46 39h1v1h-1zM50 39h1v1h-1zM51 39h1v1h-1zM52 39h1v1h-1zM3 40h1v1h-1zM4 40h1v1h-1zM5 40h1v1h-1zM8 40h1v1h-1zM9 40h1v1h-1zM10 40h1v1h-1zM13 40h1v1h-1zM14 40h1v1h-1zM15 40h1v1h-1zM16 40h1v1h-1zM17 40h1v1h-1zM19 40h1v1h-1zM22 40h1v1h-1zM24 40h1v1h-1zM28 40h1v1h-1zM29 40h1v1h-1zM30 40h1v1h-1zM32 40h1v1h-1zM33 40h1v1h-1zM34 40h1v1h-1zM35 40h1v1h-1zM37 40h1v1h-1zM42 40h1v1h-1zM44 40h1v1h-1zM47 40h1v1h-1zM49 40h1v1h-1zM53 40h1v1h-1zM54 40h1v1h-1zM2 41h1v1h-1zM5 41h1v1h-1zM7 41h1v1h-1zM9 41h1v1h-1zM11 41h1v1h-1zM13 41h1v1h-1zM15 41h1v1h-1zM16 41h1v1h-1zM19 41h1v1h-1zM23 41h1v1h-1zM24 41h1v1h-1zM32 41h1v1h-1zM33 41h1v1h-1zM35 41h1v1h-1zM36 41h1v1h-1zM38 41h1v1h-1zM39 41h1v1h-1zM41 41h1v1h-1zM43 41h1v1h-1zM46 41h1v1h-1zM47 41h1v1h-1zM49 41h1v1h-1zM50 41h1v1h-1zM52 41h1v1h-1zM3 42h1v1h-1zM4 42h1v1h-1zM5 42h1v1h-1zM7 42h1v1h-1zM8 42h1v1h-1zM9 42h1v1h-1zM10 42h1v1h-1zM13 42h1v1h-1zM16 42h1v1h-1zM17 42h1v1h-1zM19 42h1v1h-1zM22 42h1v1h-1zM24 42h1v1h-1zM25 42h1v1h-1zM29 42h1v1h-1zM32 42h1v1h-1zM33 42h1v1h-1zM35 42h1v1h-1zM36 42h1v1h-1zM37 42h1v1h-1zM38 42h1v1h-1zM43 42h1v1h-1zM44 42h1v1h-1zM47 42h1v1h-1zM48 42h1v1h-1zM49 42h1v1h-1zM52 42h1v1h-1zM7 43h1v1h-1zM9 43h1v1h-1zM12 43h1v1h-1zM15 43h1v1h-1zM21 43h1v1h-1zM22 43h1v1h-1zM23 43h1v1h-1zM25 43h1v1h-1zM26 43h1v1h-1zM28 43h1v1h-1zM30 43h1v1h-1zM31 43h1v1h-1zM32 43h1v1h-1zM33 43h1v1h-1zM34 43h1v1h-1zM35 43h1v1h-1zM37 43h1v1h-1zM41 43h1v1h-1zM42 43h1v1h-1zM45 43h1v1h-1zM51 43h1v1h-1zM2 44h1v1h-1zM3 44h1v1h-1zM5 44h1v1h-1zM6 44h1v1h-1zM7 44h1v1h-1zM8 44h1v1h-1zM11 44h1v1h-1zM14 44h1v1h-1zM15 44h1v1h-1zM16 44h1v1h-1zM18 44h1v1h-1zM19 44h1v1h-1zM21 44h1v1h-1zM22 44h1v1h-1zM26 44h1v1h-1zM27 44h1v1h-1zM30 44h1v1h-1zM33 44h1v1h-1zM34 44h1v1h-1zM36 44h1v1h-1zM38 44h1v1h-1zM43 44h1v1h-1zM44 44h1v1h-1zM45 44h1v1h-1zM47 44h1v1h-1zM48 44h1v1h-1zM49 44h1v1h-1zM51 44h1v1h-1zM52 44h1v1h-1zM53 44h1v1h-1zM54 44h1v1h-1zM3 45h1v1h-1zM4 45h1v1h-1zM9 45h1v1h-1zM10 45h1v1h-1zM15 45h1v1h-1zM16 45h1v1h-1zM18 45h1v1h-1zM20 45h1v1h-1zM23 45h1v1h-1zM24 45h1v1h-1zM26 45h1v1h-1zM29 45h1v1h-1zM34 45h1v1h-1zM35 45h1v1h-1zM36 45h1v1h-1zM38 45h1v1h-1zM46 45h1v1h-1zM50 45h1v1h-1zM53 45h1v1h-1zM5 46h1v1h-1zM8 46h1v1h-1zM9 46h1v1h-1zM11 46h1v1h-1zM14 46h1v1h-1zM16 46h1v1h-1zM17 46h1v1h-1zM18 46h1v1h-1zM20 46h1v1h-1zM21 46h1v1h-1zM22 46h1v1h-1zM23 46h1v1h-1zM26 46h1v1h-1zM27 46h1v1h-1zM28 46h1v1h-1zM29 46h1v1h-1zM30 46h1v1h-1zM35 46h1v1h-1zM36 46h1v1h-1zM37 46h1v1h-1zM40 46h1v1h-1zM41 46h1v1h-1zM42 46h1v1h-1zM46 46h1v1h-1zM47 46h1v1h-1zM48 46h1v1h-1zM49 46h1v1h-1zM50 46h1v1h-1zM51 46h1v1h-1zM52 46h1v1h-1zM54 46h1v1h-1zM10 47h1v1h-1zM15 47h1v1h-1zM24 47h1v1h-1zM26 47h1v1h-1zM30 47h1v1h-1zM33 47h1v1h-1zM34 47h1v1h-1zM39 47h1v1h-1zM43 47h1v1h-1zM44 47h1v1h-1zM46 47h1v1h-1zM50 47h1v1h-1zM51 47h1v1h-1zM53 47h1v1h-1zM54 47h1v1h-1zM2 48h1v1h-1zM3 48h1v1h-1zM4 48h1v1h-1zM5 48h1v1h-1zM6 48h1v1h-1zM7 48h1v1h-1zM8 48h1v1h-1zM11 48h1v1h-1zM12 48h1v1h-1zM14 48h1v1h-1zM19 48h1v1h-1zM22 48h1v1h-1zM23 48h1v1h-1zM26 48h1v1h-1zM28 48h1v1h-1zM30 48h1v1h-1zM35 48h1v1h-1zM37 48h1v1h-1zM39 48h1v1h-1zM41 48h1v1h-1zM43 48h1v1h-1zM44 48h1v1h-1zM45 48h1v1h-1zM46 48h1v1h-1zM48 48h1v1h-1zM50 48h1v1h-1zM51 48h1v1h-1zM52 48h1v1h-1zM54 48h1v1h-1zM2 49h1v1h-1zM8 49h1v1h-1zM10 49h1v1h-1zM13 49h1v1h-1zM15 49h1v1h-1zM19 49h1v1h-1zM22 49h1v1h-1zM25 49h1v1h-1zM26 49h1v1h-1zM30 49h1v1h-1zM31 49h1v1h-1zM33 49h1v1h-1zM36 49h1v1h-1zM38 49h1v1h-1zM39 49h1v1h-1zM43 49h1v1h-1zM44 49h1v1h-1zM45 49h1v1h-1zM46 49h1v1h-1zM50 49h1v1h-1zM51 49h1v1h-1zM2 50h1v1h-1zM4 50h1v1h-1zM5 50h1v1h-1zM6 50h1v1h-1zM8 50h1v1h-1zM10 50h1v1h-1zM12 50h1v1h-1zM13 50h1v1h-1zM14 50h1v1h-1zM18 50h1v1h-1zM19 50h1v1h-1zM20 50h1v1h-1zM21 50h1v1h-1zM23 50h1v1h-1zM25 50h1v1h-1zM26 50h1v1h-1zM27 50h1v1h-1zM28 50h1v1h-1zM29 50h1v1h-1zM30 50h1v1h-1zM32 50h1v1h-1zM35 50h1v1h-1zM37 50h1v1h-1zM38 50h1v1h-1zM39 50h1v1h-1zM44 50h1v1h-1zM46 50h1v1h-1zM47 50h1v1h-1zM48 50h1v1h-1zM49 50h1v1h-1zM50 50h1v1h-1zM2 51h1v1h-1zM4 51h1v1h-1zM5 51h1v1h-1zM6 51h1v1h-1zM8 51h1v1h-1zM10 51h1v1h-1zM11 51h1v1h-1zM12 51h1v1h-1zM15 51h1v1h-1zM16 51h1v1h-1zM17 51h1v1h-1zM18 51h1v1h-1zM19 51h1v1h-1zM21 51h1v1h-1zM22 51h1v1h-1zM27 51h1v1h-1zM28 51h1v1h-1zM29 51h1v1h-1zM30 51h1v1h-1zM31 51h1v1h-1zM32 51h1v1h-1zM33 51h1v1h-1zM36 51h1v1h-1zM37 51h1v1h-1zM38 51h1v1h-1zM39 51h1v1h-1zM40 51h1v1h-1zM44 51h1v1h-1zM47 51h1v1h-1zM49 51h1v1h-1zM50 51h1v1h-1zM52 51h1v1h-1zM53 51h1v1h-1zM54 51h1v1h-1zM2 52h1v1h-1zM4 52h1v1h-1zM5 52h1v1h-1zM6 52h1v1h-1zM8 52h1v1h-1zM10 52h1v1h-1zM11 52h1v1h-1zM12 52h1v1h-1zM13 52h1v1h-1zM15 52h1v1h-1zM16 52h1v1h-1zM17 52h1v1h-1zM20 52h1v1h-1zM21 52h1v1h-1zM23 52h1v1h-1zM24 52h1v1h-1zM25 52h1v1h-1zM28 52h1v1h-1zM30 52h1v1h-1zM32 52h1v1h-1zM35 52h1v1h-1zM36 52h1v1h-1zM37 52h1v1h-1zM38 52h1v1h-1zM40 52h1v1h-1zM41 52h1v1h-1zM42 52h1v1h-1zM44 52h1v1h-1zM45 52h1v1h-1zM47 52h1v1h-1zM51 52h1v1h-1zM52 52h1v1h-1zM53 52h1v1h-1zM54 52h1v1h-1zM2 53h1v1h-1zM8 53h1v1h-1zM11 53h1v1h-1zM12 53h1v1h-1zM15 53h1v1h-1zM17 53h1v1h-1zM19 53h1v1h-1zM20 53h1v1h-1zM23 53h1v1h-1zM25 53h1v1h-1zM29 53h1v1h-1zM31 53h1v1h-1zM35 53h1v1h-1zM37 53h1v1h-1zM38 53h1v1h-1zM39 53h1v1h-1zM40 53h1v1h-1zM42 53h1v1h-1zM46 53h1v1h-1zM48 53h1v1h-1zM49 53h1v1h-1zM53 53h1v1h-1zM2 54h1v1h-1zM3 54h1v1h-1zM4 54h1v1h-1zM5 54h1v1h-1zM6 54h1v1h-1zM7 54h1v1h-1zM8 54h1v1h-1zM10 54h1v1h-1zM13 54h1v1h-1zM19 54h1v1h-1zM26 54h1v1h-1zM27 54h1v1h-1zM30 54h1v1h-1zM33 54h1v1h-1zM35 54h1v1h-1zM39 54h1v1h-1zM41 54h1v1h-1zM42 54h1v1h-1zM46 54h1v1h-1zM47 54h1v1h-1zM48 54h1v1h-1zM49 54h1v1h-1zM51 54h1v1h-1zM52 54h1v1h-1z"/></svg>`;
+  }
+
+  /* ---- 지연 초기화 (해당 슬라이드 진입 시 1회) ---- */
+  document.getElementById('deck').addEventListener('slidechange', e=>{
+    if(e.detail.index===2) initToc();
+    if(e.detail.index===11) initHeg();
+    if(e.detail.index===17) initVC();
+  });
+  window.addEventListener('load', ()=> setTimeout(()=>{ if(window.DECK.index()===2) initToc(); },400));
+})();
+</script>
+</body>
+</html>
